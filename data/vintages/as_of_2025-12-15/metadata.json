@@ -1,0 +1,16 @@
+{
+  "as_of_date": "2025-12-15",
+  "last_ipc_yoy_pct": "2025-11",
+  "last_u_bim_sa": "2025-10",
+  "last_u_anofm_nsa": "2025-10",
+  "last_w_net_total": "2025-10",
+  "last_w_brut_raw_total": "2025-10",
+  "last_anofm_layoffs_actual": "2025-07",
+  "last_pib_real_q": "2025-Q3",
+  "last_jvs_q": "2025-Q3",
+  "bnr_latest_edition": "2025-11",
+  "cnsp_available_vintages": [
+    "TOAMNA_2025",
+    "VARA_2025"
+  ]
+}

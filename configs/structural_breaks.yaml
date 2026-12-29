@@ -1,0 +1,63 @@
+# RO-LaborCast 12-24M — Catalogul rupturilor structurale România (2000–2026)
+
+breaks:
+  oug79_2017_transfer_contributii:
+    date: "2018-01"
+    type: "step_shift_gross_wage"
+    act_normativ: "OUG nr. 79/2017"
+    description: "Transferul CAS/CASS din sarcina angajatorului în sarcina angajatului; salt mecanic ~+19–22% la salariul brut."
+    estimation_window_start: "2015-01"
+    estimation_window_end: "2018-12"
+    method: "OLS step-dummy pe ln(W_brut / W_net) cu sezonalitate lunară (înainte de OUG 114/2018 din 2019-01 și COVID)"
+
+  covid19_shock:
+    start: "2020-03"
+    end: "2020-06"
+    ao_months: ["2020-03", "2020-04", "2020-05"]
+    ml_sample_weight: 0.15
+    act_normativ: "OUG nr. 30/2020 (șomaj tehnic)"
+    description: "Șoc pandemic de 5-10 sigma pe activitate/salarii; ponderare redusă în ML și outlieri aditivi în desezenalizare."
+
+  amigo_iess_2021:
+    date: "2021-01"
+    type: "survey_methodology_break"
+    act_normativ: "Regulamentul UE 2019/1700 (IESS)"
+    description: "Excluderea auto-consumului agricol din populația ocupată AMIGO; se folosește seria recalculată Eurostat une_rt_m."
+
+  sectoral_facilities:
+    it_start:
+      date: "2002-01"
+      act_normativ: "OG nr. 7/2001 + Ordinul comun 76/2002"
+    constructii_start:
+      date: "2019-01"
+      act_normativ: "OUG nr. 114/2018"
+      description: "Scutire impozit + CASS + reducere CAS 3.75 pp în construcții, minim 3.000 RON."
+    agro_start:
+      date: "2022-06"
+      act_normativ: "Legea nr. 135/2022"
+      description: "Extinderea facilităților în agricultură și industria alimentară."
+    cap_10000_ron:
+      date: "2022-08"
+      act_normativ: "OG nr. 16/2022"
+      description: "Plafonarea facilităților fiscale în construcții și agro la partea <= 10.000 RON brut."
+    cass_reintroduced:
+      date: "2023-11"
+      act_normativ: "Legea nr. 296/2023 + OUG nr. 93/2023"
+      description: "Reintroducerea CASS în construcții/agro și plafonarea scutirii de impozit IT la 10.000 RON brut."
+    facilities_eliminated:
+      date: "2025-01"
+      act_normativ: "OUG nr. 156/2024"
+      description: "Eliminarea tuturor facilităților fiscale sectoriale (IT, construcții, agro/alim)."
+
+  caen_rev3_transition:
+    date: "2025-01"
+    overlap_start: "2025-01"
+    overlap_end: "2025-12"
+    act_normativ: "Ordinul INS nr. 377/2024"
+    description: "Tranziția INS FOM106D/107D (CAEN Rev.2) -> FOM106G/107G (CAEN Rev.3), splice multiplicativ pe suprapunerea 2025."
+
+  igi_workinromania_oug32:
+    date: "2026-04"
+    type: "administrative_regime_break"
+    act_normativ: "OUG nr. 32/2026 (MO 335/27.04.2026)"
+    description: "Abrogarea regimului clasic al avizului de muncă și trecerea la cererea unică pe WorkinRomania.gov.ro."

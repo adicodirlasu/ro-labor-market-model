@@ -1,0 +1,418 @@
+metadata:
+  stage: Stage 2 frozen feature specification for Stage 3
+  estimation_window: 2008-01..2026-10
+  horizons:
+  - 1
+  - 3
+  - 6
+  - 12
+  covid_weights: sample_weight_covid (0.15 in 2020-03..2020-06)
+  vif_threshold_econometric_core: 10.0
+modern_nowcast_overlay:
+- anofm_layoffs_est_ma3
+- anofm_layoffs_actual_ma3
+- cfa_indicator_pct
+- bcr_pmi_headline_sa
+known_future_policy:
+- scen_baseline_min_wage_general_ron
+- d12_log_min_wage_general
+- tax_wedge_shock_12m_total
+- tax_wedge_shock_12m_privat_rest
+- tax_wedge_shock_12m_itc
+- tax_wedge_shock_12m_constructii
+- tax_wedge_shock_12m_agro_alim
+- facilitate_activa_itc
+- facilitate_activa_constructii
+- facilitate_activa_agro_alim
+- igi_contingent_total
+targets:
+  u_bim_sa:
+    econometric_core:
+    - de_u_bim_sa
+    - ro_retail_yoy
+    - ea21_u_bim_sa
+    - eurron_yoy
+    - ro_construction_yoy
+    - ecfin_eei
+    - ro_new_orders_yoy
+    - kaitz_general_adj2018_lag1
+    max_vif: 7.261
+    ml_extended:
+    - de_u_bim_sa
+    - ro_retail_yoy
+    - ea21_u_bim_sa
+    - eurron_yoy
+    - ro_construction_yoy
+    - ecfin_eei
+    - ro_new_orders_yoy
+    - kaitz_general_adj2018_lag1
+    - ecfin_ue_ny_sa
+    - brent_yoy
+    - d12_gtrends_ajutor_somaj
+    - ecfin_ici
+    - ro_policy_rate
+    - ro_ipi_yoy
+    - q_de_gdp_real_yoy_pct
+    - de_ecfin_ici
+    top_by_horizon:
+      h1:
+      - de_u_bim_sa
+      - ro_retail_yoy
+      - de_ipi_c_yoy
+      - kaitz_general_adj2018_lag1
+      - ea21_u_bim_sa
+      - eurron_yoy
+      - ecfin_eei
+      - d12_gtrends_ajutor_somaj
+      h3:
+      - de_u_bim_sa
+      - ea21_u_bim_sa
+      - w_net_yoy_privat_total_pct
+      - ro_policy_rate
+      - robor_3m
+      - kaitz_general_adj2018_lag1
+      - ro_retail_yoy
+      - q_de_gdp_real_yoy_pct
+      h6:
+      - de_u_bim_sa
+      - ea21_u_bim_sa
+      - de_ecfin_ici
+      - kaitz_general_adj2018_lag1
+      - u_anofm_sa_full
+      - w_net_yoy_bugetar_pct
+      - q_ecfin_fl_servicii_sa
+      - ecfin_ue_ny_sa
+      h12:
+      - kaitz_general_adj2018_lag1
+      - ea21_u_bim_sa
+      - real_rate_robor3m
+      - ro_policy_rate
+      - q_ecfin_fl_industrie_sa
+      - w_net_yoy_bugetar_pct
+      - de_ecfin_ici
+      - q_jvr_total_pct
+  u_anofm_sa_full:
+    econometric_core:
+    - de_u_bim_sa
+    - eurron_yoy
+    - ecfin_eei
+    - brent_yoy
+    - ro_permits_yoy
+    - q_ulc_nom_pers_yoy_pct
+    - d12_gtrends_ajutor_somaj
+    - ro_new_orders_yoy
+    max_vif: 2.876
+    ml_extended:
+    - de_u_bim_sa
+    - eurron_yoy
+    - ecfin_eei
+    - brent_yoy
+    - ro_permits_yoy
+    - q_ulc_nom_pers_yoy_pct
+    - d12_gtrends_ajutor_somaj
+    - ro_new_orders_yoy
+    - ecfin_ici
+    - ea21_u_bim_sa
+    - ro_ipi_yoy
+    - de_ipi_c_yoy
+    - q_pib_real_yoy_pct
+    - ro_reer_yoy
+    - de_ecfin_esi
+    - salariati_yoy_pct
+    top_by_horizon:
+      h1:
+      - de_u_bim_sa
+      - ea21_u_bim_sa
+      - salariati_yoy_pct
+      - eurron_yoy
+      - ro_reer_yoy
+      - de_ipi_b_d_yoy
+      - ecfin_eei
+      - ea21_ecfin_esi
+      h3:
+      - de_u_bim_sa
+      - real_rate_robor3m
+      - salariati_yoy_pct
+      - ea21_u_bim_sa
+      - ecfin_eei
+      - eurron_yoy
+      - ro_reer_yoy
+      - ecfin_buil_labour_limit_sa
+      h6:
+      - de_u_bim_sa
+      - ro_new_orders_yoy
+      - ecfin_eei
+      - ea21_u_bim_sa
+      - ro_reer_yoy
+      - d12_gtrends_ajutor_somaj
+      - brent_yoy
+      - de_ecfin_ici
+      h12:
+      - de_u_bim_sa
+      - ea21_u_bim_sa
+      - eurron_yoy
+      - de_ipi_b_d_yoy
+      - real_rate_robor3m
+      - de_ecfin_ici
+      - u_bim_sa
+      - ea21_ecfin_esi
+  salariati_yoy_pct:
+    econometric_core:
+    - ecfin_ici
+    - eurron_yoy
+    - ro_retail_yoy
+    - q_pib_real_yoy_pct
+    - robor_3m
+    - ro_permits_yoy
+    - d12_gtrends_ajutor_somaj
+    - q_hamilton_gap_ro_pct
+    max_vif: 2.849
+    ml_extended:
+    - ecfin_ici
+    - eurron_yoy
+    - ro_retail_yoy
+    - q_pib_real_yoy_pct
+    - robor_3m
+    - ro_permits_yoy
+    - d12_gtrends_ajutor_somaj
+    - q_hamilton_gap_ro_pct
+    - ecfin_eei
+    - u_anofm_sa_full
+    - de_ipi_c_yoy
+    - ecfin_esi
+    - rate_spread_robor_policy
+    - de_u_bim_sa
+    - q_ulc_nom_pers_yoy_pct
+    - de_ecfin_esi
+    top_by_horizon:
+      h1:
+      - u_anofm_sa_full
+      - ea21_ecfin_esi
+      - de_u_bim_sa
+      - ecfin_ici
+      - w_net_yoy_bugetar_pct
+      - ecfin_eei
+      - ecfin_ue_ny_sa
+      - ecfin_buil_labour_limit_sa
+      h3:
+      - u_anofm_sa_full
+      - ea21_ecfin_esi
+      - robor_3m
+      - ecfin_ici
+      - de_u_bim_sa
+      - rate_spread_robor_policy
+      - ecfin_eei
+      - ecfin_ue_ny_sa
+      h6:
+      - robor_3m
+      - ecfin_ici
+      - ecfin_eei
+      - ecfin_rci
+      - eurron_yoy
+      - ro_policy_rate
+      - rate_spread_robor_policy
+      - ro_retail_yoy
+      h12:
+      - robor_3m
+      - eurron_yoy
+      - rate_spread_robor_policy
+      - ro_policy_rate
+      - de_ecfin_ici
+      - ecfin_ici
+      - q_ecfin_fl_industrie_sa
+      - real_rate_robor3m
+  w_net_yoy_privat_total_pct:
+    econometric_core:
+    - q_jvr_total_pct
+    - ecfin_esi
+    - d12_gtrends_locuri_munca
+    - ea_hicp_yoy
+    - d12_gtrends_ajutor_somaj
+    - de_ecfin_esi
+    - real_rate_robor3m
+    - brent_yoy
+    max_vif: 2.286
+    ml_extended:
+    - q_jvr_total_pct
+    - ecfin_esi
+    - d12_gtrends_locuri_munca
+    - ea_hicp_yoy
+    - d12_gtrends_ajutor_somaj
+    - de_ecfin_esi
+    - real_rate_robor3m
+    - brent_yoy
+    - ecfin_ue_ny_sa
+    - q_hamilton_gap_ro_pct
+    - bnr_exp_ipc_4q_ahead
+    - ea21_u_bim_sa
+    - ro_permits_yoy
+    - ttf_yoy
+    - ecfin_ici
+    - de_ecfin_ici
+    top_by_horizon:
+      h1:
+      - q_jvr_total_pct
+      - ecfin_esi
+      - d12_gtrends_ajutor_somaj
+      - q_ecfin_fl_industrie_sa
+      - eurron_yoy
+      - ro_core_yoy
+      - ea21_u_bim_sa
+      - ea_hicp_yoy
+      h3:
+      - ea_hicp_yoy
+      - q_jvr_total_pct
+      - ecfin_ue_ny_sa
+      - ttf_yoy
+      - ecfin_csmci
+      - ro_retail_yoy
+      - ea21_u_bim_sa
+      - q_beveridge_vu_bim
+      h6:
+      - q_jvr_total_pct
+      - real_rate_robor3m
+      - de_ecfin_eei
+      - de_ecfin_ici
+      - q_beveridge_vu_bim
+      - ea21_ecfin_esi
+      - u_bim_sa
+      - ea_hicp_yoy
+      h12:
+      - q_jvr_total_pct
+      - real_rate_robor3m
+      - ro_policy_rate
+      - kaitz_general_adj2018_lag1
+      - tax_wedge_shock_12m_privat_rest
+      - ea_hicp_yoy
+      - ttf_yoy
+      - bnr_exp_ipc_4q_ahead
+  w_net_yoy_bugetar_pct:
+    econometric_core:
+    - q_hamilton_gap_ro_pct
+    - salariati_yoy_pct
+    - ecfin_csmci
+    - ecfin_ici
+    - q_pib_real_yoy_pct
+    - d12_log_min_wage_general
+    - eurron_yoy
+    - de_ecfin_eei
+    max_vif: 4.431
+    ml_extended:
+    - q_hamilton_gap_ro_pct
+    - salariati_yoy_pct
+    - ecfin_csmci
+    - ecfin_ici
+    - q_pib_real_yoy_pct
+    - d12_log_min_wage_general
+    - eurron_yoy
+    - de_ecfin_eei
+    - ecfin_ue_ny_sa
+    - ecfin_eei
+    - ecfin_esi
+    - q_jvr_total_pct
+    - q_ulc_nom_pers_yoy_pct
+    - tax_wedge_shock_12m_privat_rest
+    - ro_retail_yoy
+    - d12_gtrends_ajutor_somaj
+    top_by_horizon:
+      h1:
+      - q_hamilton_gap_ro_pct
+      - salariati_yoy_pct
+      - ecfin_csmci
+      - q_jvr_total_pct
+      - d12_log_min_wage_general
+      - w_net_yoy_privat_total_pct
+      - ecfin_rci
+      - ecfin_ue_ny_sa
+      h3:
+      - salariati_yoy_pct
+      - q_hamilton_gap_ro_pct
+      - ecfin_csmci
+      - ecfin_ue_ny_sa
+      - d12_log_min_wage_general
+      - u_anofm_sa_full
+      - ecfin_esi
+      - kaitz_general_adj2018_lag1
+      h6:
+      - salariati_yoy_pct
+      - ecfin_ue_ny_sa
+      - de_ecfin_eei
+      - q_hamilton_gap_ro_pct
+      - d12_log_min_wage_general
+      - ecfin_eei
+      - ecfin_csmci
+      - ecfin_esi
+      h12:
+      - salariati_yoy_pct
+      - de_ecfin_eei
+      - q_jvr_total_pct
+      - q_de_gdp_real_yoy_pct
+      - q_pib_real_yoy_pct
+      - ecfin_ue_ny_sa
+      - brent_yoy
+      - real_rate_robor3m
+  w_real_yoy_fisher_pct:
+    econometric_core:
+    - q_hamilton_gap_ro_pct
+    - q_jvr_total_pct
+    - eurron_yoy
+    - salariati_yoy_pct
+    - w_net_yoy_privat_total_pct
+    - q_ulc_nom_pers_yoy_pct
+    - brent_yoy
+    - ecfin_csmci
+    max_vif: 3.761
+    ml_extended:
+    - q_hamilton_gap_ro_pct
+    - q_jvr_total_pct
+    - eurron_yoy
+    - salariati_yoy_pct
+    - w_net_yoy_privat_total_pct
+    - q_ulc_nom_pers_yoy_pct
+    - brent_yoy
+    - ecfin_csmci
+    - ecfin_ue_ny_sa
+    - real_rate_robor3m
+    - d12_log_min_wage_general
+    - d12_gtrends_ajutor_somaj
+    - de_ecfin_eei
+    - de_ecfin_esi
+    - d12_gtrends_locuri_munca
+    - ro_policy_rate
+    top_by_horizon:
+      h1:
+      - w_net_yoy_privat_total_pct
+      - q_jvr_total_pct
+      - ecfin_csmci
+      - ro_new_orders_yoy
+      - ipc_yoy_pct
+      - salariati_yoy_pct
+      - eurron_yoy
+      - rate_spread_robor_policy
+      h3:
+      - ecfin_csmci
+      - q_jvr_total_pct
+      - ecfin_ue_ny_sa
+      - q_hamilton_gap_ro_pct
+      - w_net_yoy_privat_total_pct
+      - eurron_yoy
+      - ttf_yoy
+      - d12_log_min_wage_general
+      h6:
+      - de_ecfin_eei
+      - ecfin_ue_ny_sa
+      - q_jvr_total_pct
+      - robor_3m
+      - d12_log_min_wage_general
+      - salariati_yoy_pct
+      - real_rate_robor3m
+      - ecfin_rci
+      h12:
+      - real_rate_robor3m
+      - q_jvr_total_pct
+      - salariati_yoy_pct
+      - eurron_yoy
+      - ro_policy_rate
+      - brent_yoy
+      - q_de_gdp_real_yoy_pct
+      - q_hamilton_gap_ro_pct

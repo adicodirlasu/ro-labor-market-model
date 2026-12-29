@@ -1,0 +1,52 @@
+{
+  "rows": 348,
+  "cols": 296,
+  "index_start": "2000-01",
+  "index_end": "2028-12",
+  "dropped_empty_columns": [
+    "de_ifo_climate",
+    "de_ifo_expectations",
+    "de_ifo_situation",
+    "de_pmi_comp_final",
+    "de_pmi_mfg_final",
+    "de_pmi_serv_final",
+    "de_zew_expectations",
+    "ea_zew_expectations",
+    "precip_mm"
+  ],
+  "added_external_de_ea21": [
+    "de_ecfin_esi",
+    "de_ecfin_ici",
+    "de_ecfin_eei",
+    "de_u_bim_sa",
+    "ea21_ecfin_esi",
+    "ea21_u_bim_sa"
+  ],
+  "ea_geo_used": "EA21 (full coverage 2000-01..2026-11 incl. UNE_RT_SA_TOTAL)",
+  "added_quarterly_causal_broadcast": [
+    "q_hamilton_gap_ro_pct",
+    "q_pib_real_yoy_pct",
+    "q_de_gdp_real_yoy_pct",
+    "q_beveridge_vu_bim",
+    "q_jvr_total_pct",
+    "q_jvr_privat_pct",
+    "q_jvr_public_pct",
+    "q_ulc_nom_pers_yoy_pct",
+    "q_lci_b_s_yoy_pct",
+    "q_ecfin_fl_industrie_sa",
+    "q_ecfin_fl_servicii_sa",
+    "q_ecfin_fl_constructii_sa",
+    "q_lfs_slack_pct_sa"
+  ],
+  "n_new_columns": 59,
+  "remaining_all_nan_columns": [],
+  "kaitz_201801_jump_raw": 0.0961,
+  "kaitz_201801_jump_adj2018": 0.0092,
+  "causal_q_check": {
+    "q_2026Q2_pib_yoy": -1.8,
+    "q_2026Q3_pib_yoy": 0.4,
+    "m_202610_q_pib_yoy": -1.8,
+    "m_202611_q_pib_yoy": 0.4
+  },
+  "panel_cee_monthly_duplicates": 0
+}

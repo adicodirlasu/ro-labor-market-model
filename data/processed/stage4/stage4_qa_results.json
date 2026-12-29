@@ -1,0 +1,54 @@
+{
+  "test1_ensemble_weights_simplex": {
+    "status": "PASS",
+    "n_targets_beat_rw": 4,
+    "mean_rrmse_1_24m": {
+      "salariati_yoy_pct": 0.9188,
+      "u_anofm_sa_full": 1.0216,
+      "u_bim_sa": 1.0685,
+      "w_net_yoy_bugetar_pct": 0.9133,
+      "w_net_yoy_privat_total_pct": 0.8932,
+      "w_real_yoy_fisher_pct": 0.8796
+    }
+  },
+  "test2_conformal_monotonicity_and_coverage": {
+    "status": "PASS",
+    "mean_emp_coverage": {
+      "50": 57.9,
+      "80": 88.5,
+      "95": 95.8
+    }
+  },
+  "test3_scenario_ordering_and_plausibility": {
+    "status": "PASS",
+    "w_net_total_2028": {
+      "downside": 6471.6,
+      "baseline": 6574.8,
+      "upside": 6664.1
+    },
+    "u_bim_2028": {
+      "upside": 6.03,
+      "baseline": 6.35,
+      "downside": 6.86
+    }
+  },
+  "test4_exact_accounting_reconciliation": {
+    "status": "PASS",
+    "max_err_total_ron": 0.0,
+    "max_err_privat_sub_ron": 1.8189894035458565e-12
+  },
+  "test5_figures_generated": {
+    "status": "PASS",
+    "sizes_bytes": {
+      "fig13_fan_charts_conformal_2027_2028.png": 669862,
+      "fig14_scenarii_politica_2027_2028.png": 626038,
+      "fig15_ensemble_weights_and_conformal_coverage.png": 172321,
+      "fig16_salarii_ron_si_descompunere_sectoriala_2028.png": 246781
+    }
+  },
+  "test6_executive_report_and_pdf": {
+    "status": "PASS",
+    "md_bytes": 12715,
+    "pdf_bytes": 3162879
+  }
+}

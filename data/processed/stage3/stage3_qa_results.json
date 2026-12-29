@@ -1,0 +1,65 @@
+{
+  "test1_backtest_completeness_and_zero_leakage": {
+    "status": "PASS",
+    "rows": 12804,
+    "n_targets": 6,
+    "n_models": 11,
+    "n_origins": 35
+  },
+  "test2_metrics_and_dm_tests": {
+    "status": "PASS",
+    "metrics_rows": 792,
+    "dm_rows": 720,
+    "dm_beats_rw_05_full_oos": 4
+  },
+  "test3_skill_beats_naive": {
+    "status": "PASS",
+    "n_targets_beat_rw": 6,
+    "best_by_target": {
+      "salariati_yoy_pct": {
+        "best_model": "SARIMAX_Policy",
+        "mean_rrmse_1_12m": 0.9573
+      },
+      "u_anofm_sa_full": {
+        "best_model": "AR_Benchmark",
+        "mean_rrmse_1_12m": 0.9204
+      },
+      "u_bim_sa": {
+        "best_model": "AR_Benchmark",
+        "mean_rrmse_1_12m": 0.9993
+      },
+      "w_net_yoy_bugetar_pct": {
+        "best_model": "SARIMAX_Policy",
+        "mean_rrmse_1_12m": 0.9371
+      },
+      "w_net_yoy_privat_total_pct": {
+        "best_model": "AR_Benchmark",
+        "mean_rrmse_1_12m": 0.9186
+      },
+      "w_real_yoy_fisher_pct": {
+        "best_model": "SARIMAX_Policy",
+        "mean_rrmse_1_12m": 0.9351
+      }
+    }
+  },
+  "test4_ragged_edge_vintage_integrity": {
+    "status": "PASS",
+    "vintage_eval_rows": 72,
+    "live_months": 24,
+    "live_range": "2026-11..2028-10"
+  },
+  "test5_fisher_and_cee_verdicts": {
+    "status": "PASS",
+    "fisher_rows": 42,
+    "cee_verdict": "CEE_Pooled_Ridge câștigă pe 4/4 orizonturi trimestriale. Recomandat ca model suplimentar în ansamblul pentru costul muncii/salarii."
+  },
+  "test6_figures_generated": {
+    "status": "PASS",
+    "sizes_bytes": {
+      "fig9_backtest_rrmse_heatmap.png": 711290,
+      "fig10_forecast_paths_oos_2024_2026.png": 691846,
+      "fig11_econometric_vs_ml_horizon_profile.png": 663473,
+      "fig12_fisher_indirect_vs_direct_and_cee.png": 288517
+    }
+  }
+}

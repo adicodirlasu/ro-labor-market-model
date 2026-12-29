@@ -1,0 +1,6 @@
+sector,tau_emp_pre_24h2_pct,tau_emp_post_25h1_pct,d_tau_emp_pp,d_tau_legal_pp,req_gross_offset_pct,net_yoy_pre_24h2_pct,net_yoy_post_25h1_pct,d_net_yoy_pp,brut_yoy_pre_24h2_pct,brut_yoy_post_25h1_pct,d_brut_yoy_pp,d_net_yoy_25q1_vs_24q4_pp,d_brut_yoy_25q1_vs_24q4_pp,brut_lvl_25q1_vs_24q4_pct,net_lvl_25q1_vs_24q4_pct,excess_d_brut_yoy_vs_rest_pp,excess_d_net_yoy_vs_rest_pp,implied_employer_offset_pct
+itc,38.4,40.54,2.14,6.77,3.59,8.32,6.3,-2.02,9.96,10.07,0.11,-1.18,1.57,7.47,3.69,3.94,1.14,100.0
+constructii,32.6,40.26,7.66,11.25,12.82,6.96,1.46,-5.5,14.91,14.61,-0.3,-6.25,3.08,4.88,-6.98,3.53,-2.34,27.5
+agro_alim,34.47,39.86,5.39,11.25,8.97,8.0,8.35,0.34,14.13,18.04,3.91,0.99,7.83,10.25,1.2,7.74,3.5,86.3
+privat_rest,39.38,39.74,0.36,0.0,0.59,13.85,10.69,-3.16,15.03,11.2,-3.83,-0.99,-1.41,1.46,0.79,0.0,0.0,0.0
+bugetar,40.84,40.87,0.03,0.0,0.05,17.24,6.82,-10.42,17.33,6.91,-10.42,-6.83,-7.18,0.46,0.49,-6.59,-7.26,

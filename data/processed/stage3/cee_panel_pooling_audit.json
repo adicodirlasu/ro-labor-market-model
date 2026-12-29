@@ -1,0 +1,45 @@
+{
+  "target": "LCI_B_S_PCH_SM_SCA (YoY %)",
+  "peers": [
+    "RO",
+    "BG",
+    "PL",
+    "CZ",
+    "HU"
+  ],
+  "horizons": {
+    "h1Q": {
+      "n_eval": 34,
+      "rmse_naive_rw": 2.0249,
+      "rmse_ro_only_ridge": 2.1754,
+      "rmse_cee_pooled_ridge": 1.866,
+      "pool_gain_vs_ro_only_pct": 14.22,
+      "winner": "CEE_Pooled_Ridge"
+    },
+    "h2Q": {
+      "n_eval": 33,
+      "rmse_naive_rw": 2.8724,
+      "rmse_ro_only_ridge": 3.3317,
+      "rmse_cee_pooled_ridge": 2.3705,
+      "pool_gain_vs_ro_only_pct": 28.85,
+      "winner": "CEE_Pooled_Ridge"
+    },
+    "h4Q": {
+      "n_eval": 31,
+      "rmse_naive_rw": 5.0731,
+      "rmse_ro_only_ridge": 5.2726,
+      "rmse_cee_pooled_ridge": 3.289,
+      "pool_gain_vs_ro_only_pct": 37.62,
+      "winner": "CEE_Pooled_Ridge"
+    },
+    "h8Q": {
+      "n_eval": 27,
+      "rmse_naive_rw": 7.8184,
+      "rmse_ro_only_ridge": 6.1723,
+      "rmse_cee_pooled_ridge": 3.5337,
+      "pool_gain_vs_ro_only_pct": 42.75,
+      "winner": "CEE_Pooled_Ridge"
+    }
+  },
+  "verdict": "CEE_Pooled_Ridge câștigă pe 4/4 orizonturi trimestriale. Recomandat ca model suplimentar în ansamblul pentru costul muncii/salarii."
+}

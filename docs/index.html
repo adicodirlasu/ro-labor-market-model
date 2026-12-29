@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RO-LaborCast 12–24M | Model de Prognoză a Pieței Muncii din România</title>
+  <meta name="description" content="Dashboard interactiv RO-LaborCast 12–24M: prognoze 2027–2028 pentru șomaj BIM/ANOFM, salarii nominale și reale Fisher pe 5 sectoare, simulator de politici publice, backtest econometrie vs. ML, panel CEE-5 și benzi conformale." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-brand">
+        <div class="hero-eyebrow">
+          <span class="hero-dot"></span>
+          <span>Prognoză Macroeconomică Aplicată · România</span>
+        </div>
+        <h1>RO-LaborCast 12–24M</h1>
+        <p class="hero-subtitle">
+          Sistem integrat de prognoză a pieței muncii pe orizontul 2026–2028: econometrie structurală, Machine Learning regularizat, panel CEE-5 și predicție conformală (benzi 50% / 80% / 95%) cu reconciliere exactă pe 5 sectoare salariale.
+        </p>
+        <div class="status-pills" id="status-pills">
+          <span class="pill" id="pill-asof">Date: 2026-10 / IPC 2026-11</span>
+          <span class="pill pill-success" id="pill-qa">QA: 24/24 PASS</span>
+          <span class="pill" id="pill-oos">12.804 evaluări OOS · 0 fallback</span>
+          <span class="pill pill-success" id="pill-conf">Acoperire 95%: 95,8%</span>
+        </div>
+      </div>
+
+      <div class="scenario-box" aria-label="Selector global scenariu macroeconomic">
+        <span class="scenario-label">Scenariu Activ (2027–2028)</span>
+        <div class="segmented" role="group" aria-label="Scenarii">
+          <button type="button" class="seg-btn active" data-scenario="baseline">Baseline</button>
+          <button type="button" class="seg-btn" data-scenario="upside">Upside</button>
+          <button type="button" class="seg-btn" data-scenario="downside">Downside</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-wrap" aria-label="Navigare secțiuni">
+    <div class="container tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+        Tablou Executiv &amp; Fan Charts
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="simulator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        Simulator Interactiv 2027–2028
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sectors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="11"/><rect x="10" y="6" width="4" height="15"/><rect x="17" y="3" width="4" height="18"/></svg>
+        5 Sectoare &amp; Tax Wedge
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="backtest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Backtest &amp; Model Horse-Race
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="curves">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="7.5" r="1.5"/><circle cx="13.5" cy="11.5" r="1.5"/><circle cx="17.5" cy="6.5" r="1.5"/><circle cx="11" cy="17" r="1.5"/><path d="M3 3v18h18"/></svg>
+        Curbe Structurale &amp; Diagnostice
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+        Metodologie &amp; Livrabile
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="loading-banner" class="loading-banner">Se încarcă datele modelului RO-LaborCast 12–24M...</div>
+    <div id="error-banner" class="error-banner hidden"></div>
+
+    <!-- TAB 1: OVERVIEW & FAN CHARTS -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-4" id="overview-kpis"></div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Fan Chart Interactiv cu Benzi Conformale (2022–2028)</h2>
+            <p class="card-subtitle">Date realizate (linie continuă până în 2026-10) și prognoză RO-LaborCast_Ensemble_Opt (linie întreruptă, 2026-11 – 2028-10). BIM = Biroul Internațional al Muncii (ILO).</p>
+          </div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="fan-target">Indicator țintă</label>
+              <select id="fan-target">
+                <option value="u_bim_sa">Șomaj BIM (ILO), SA (%)</option>
+                <option value="u_anofm_sa_full">Șomaj ANOFM, SA (%)</option>
+                <option value="salariati_yoy_pct">Efectiv Salariați (YoY %)</option>
+                <option value="w_net_yoy_privat_total_pct">Salariu Net Privat (YoY %)</option>
+                <option value="w_net_yoy_bugetar_pct">Salariu Net Bugetar (YoY %)</option>
+                <option value="w_real_yoy_fisher_pct">Salariu Real Fisher (YoY %)</option>
+              </select>
+            </div>
+            <div class="check-group" aria-label="Opțiuni benzi">
+              <label class="check-pill"><input type="checkbox" id="band-50" checked /> 50%</label>
+              <label class="check-pill"><input type="checkbox" id="band-80" checked /> 80%</label>
+              <label class="check-pill"><input type="checkbox" id="band-95" checked /> 95%</label>
+              <label class="check-pill"><input type="checkbox" id="compare-all-scen" /> Compară toate 3 scenariile</label>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box tall">
+          <canvas id="chart-fan"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Salariu Net vs. Brut Total (RON) &amp; Inflație IPC</h2>
+              <p class="card-subtitle">Traiectorie lunară 2023–2028 pentru scenariul selectat (brut ajustat OUG 79/2017).</p>
+            </div>
+          </div>
+          <div class="chart-box compact">
+            <canvas id="chart-wages-ipc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Privat vs. Bugetar — Dinamică Nominală (YoY %)</h2>
+              <p class="card-subtitle">Asimetria structurală: piața privată reacționează la V/U &amp; CEE, sectorul bugetar la politica fiscală.</p>
+            </div>
+          </div>
+          <div class="chart-box compact">
+            <canvas id="chart-priv-pub"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tabel Executiv Anual (2025 realizat – 2028 prognoză)</h2>
+            <p class="card-subtitle">Rândurile aferente scenariului activ sunt evidențiate. Pentru 2028, media acoperă primele 10 luni (ian–oct).</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-export-csv">Descarcă CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="table-annual">
+            <thead>
+              <tr>
+                <th>An / Scenariu</th>
+                <th>Acoperire</th>
+                <th>Șomaj BIM %</th>
+                <th>Șomaj ANOFM %</th>
+                <th>Salariați (mii)</th>
+                <th>Salariați YoY %</th>
+                <th>Net Total (RON)</th>
+                <th>Brut Total (RON)</th>
+                <th>Privat YoY %</th>
+                <th>Bugetar YoY %</th>
+                <th>Real Fisher YoY %</th>
+                <th>IPC YoY %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Parametri de Politică &amp; Șocuri Macro</h2>
+              <p class="card-subtitle">Elasticități calibrate din Etapele 2–4 aplicate peste scenariul Baseline.</p>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Presetări rapide simulator">
+            <button type="button" class="preset-btn" data-preset="baseline">Baseline</button>
+            <button type="button" class="preset-btn" data-preset="upside">Upside</button>
+            <button type="button" class="preset-btn" data-preset="downside">Downside</button>
+            <button type="button" class="preset-btn" data-preset="stagflation">Șoc Stagflaționist</button>
+            <button type="button" class="preset-btn" data-preset="minwage">Minim +15%</button>
+            <button type="button" class="preset-btn" data-preset="reset">Resetează</button>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span class="slider-title">Salariu minim brut (vs. Baseline)</span>
+              <span class="slider-val" id="val-mw">0%</span>
+            </div>
+            <input type="range" id="sl-mw" min="-5" max="20" step="0.5" value="0" />
+            <div class="slider-sub" id="sub-mw">2027: 4.550 RON · 2028: 4.800 RON</div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span class="slider-title">Șoc creștere PIB real</span>
+              <span class="slider-val" id="val-gdp">0,0 pp</span>
+            </div>
+            <input type="range" id="sl-gdp" min="-2" max="2" step="0.1" value="0" />
+            <div class="slider-sub">Propagat prin Legea lui Okun (β = −0,0914) și tensiunea V/U</div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span class="slider-title">Șoc inflație IPC (YoY)</span>
+              <span class="slider-val" id="val-cpi">0,0 pp</span>
+            </div>
+            <input type="range" id="sl-cpi" min="-2" max="3" step="0.1" value="0" />
+            <div class="slider-sub">Indexare nominală parțială + identitate exactă Fisher pentru salariul real</div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-top">
+              <span class="slider-title">Indexare salarială bugetară</span>
+              <span class="slider-val" id="val-pub">0,0 pp</span>
+            </div>
+            <input type="range" id="sl-pub" min="-3" max="5" step="0.2" value="0" />
+            <div class="slider-sub">Impact direct în sectorul public (pondere 18,56% din salariați)</div>
+          </div>
+
+          <div class="callout teal" id="sim-identity-check">
+            Reconciliere contabilă 5 sectoare: <strong>verificare activă</strong>
+          </div>
+
+          <details class="mt-16">
+            <summary>Ecuații &amp; elasticități utilizate în simulator</summary>
+            <div class="eq-note">
+              <p><strong>1. Șomaj BIM (Okun + Kaitz):</strong> Δu<sub>t</sub> = −0,0914·ΔPIB + 0,035·Δw<sub>min</sub>% (rampă logistică graduală h=1..12M).</p>
+              <p><strong>2. Salarii nominale sectoriale (pass-through diferențiat):</strong> Δw<sub>s</sub> = α<sub>s,mw</sub>·Δw<sub>min</sub>% + α<sub>s,cpi</sub>·ΔIPC + α<sub>s,gdp</sub>·ΔPIB, unde α<sub>mw</sub> = 0,48 (Agro/Alim.), 0,42 (Construcții), 0,20 (Privat rest), 0,06 (IT&amp;C), respectiv 0,10 + indexare directă (Bugetar).</p>
+              <p><strong>3. Agregare exactă:</strong> W<sub>net,total</sub> = Σ θ<sub>s</sub>·W<sub>net,s</sub> (cu Σ θ<sub>s</sub> = 1,0000); W<sub>brut</sub> = W<sub>net</sub> / (1 − τ<sub>emp</sub>), τ<sub>emp</sub> = 40,06%.</p>
+              <p><strong>4. Salariu real Fisher exact:</strong> w<sub>real</sub> = [(1 + w<sub>nom</sub>/100) / (1 + IPC/100) − 1] × 100.</p>
+            </div>
+          </details>
+        </div>
+
+        <div>
+          <div class="grid-4" id="sim-kpis"></div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Comparație Traiectorii: Simulat vs. Baseline (2026-11 – 2028-10)</h2>
+                <p class="card-subtitle">Actualizare instantanee la mișcarea sliderelor de politică economică.</p>
+              </div>
+              <div class="toggle-pills" role="group" aria-label="Indicator grafic simulator">
+                <button type="button" class="active" data-sim-metric="u_bim_sa">Șomaj BIM (%)</button>
+                <button type="button" data-sim-metric="w_real_yoy_fisher_pct">Salariu Real Fisher (%)</button>
+                <button type="button" data-sim-metric="w_net_total_ron">Net Total (RON)</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-sim-path"></canvas>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Impact Sectorial 2028 (RON net — media ian–oct 2028)</h2>
+                <p class="card-subtitle">Comparație directă Baseline vs. Scenariu Simulat pentru cele 5 blocuri sectoriale.</p>
+              </div>
+            </div>
+            <div class="chart-box compact">
+              <canvas id="chart-sim-sectors"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 5 SECTORS & TAX WEDGE -->
+    <section id="tab-sectors" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Evoluția Salariului Mediu Net pe Cele 5 Sectoare (2021–2028, RON)</h2>
+            <p class="card-subtitle">Reconciliere exactă cu totalul național (eroare &lt; 10<sup>−11</sup> RON în pipeline) pentru scenariul activ.</p>
+          </div>
+        </div>
+        <div class="chart-box tall">
+          <canvas id="chart-sectors-lines"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">OUG 156/2024 — Employer Pass-Through (%)</h2>
+              <p class="card-subtitle">Procentul din șocul fiscal de eliminare a facilităților absorbit de angajator prin creșterea brutului (2025 H1).</p>
+            </div>
+          </div>
+          <div class="chart-box compact">
+            <canvas id="chart-passthrough"></canvas>
+          </div>
+          <div class="callout mt-16" id="wedge-note">
+            După eliminarea facilităților fiscale (ianuarie 2025), sarcina fiscală efectivă s-a aliniat spre un palier comun (<strong>τ<sub>emp</sub> ≈ 40,06%</strong>). Sectorul IT&amp;C a compensat integral șocul (100%), Agro/Alim. în proporție de 86,3%, în timp ce Construcțiile au absorbit doar 27,5%.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Tabel Comparativ Sectorial (2025 → 2028)</h2>
+              <p class="card-subtitle">Ponderi fixe ale efectivului de salariați și niveluri nete medii (RON).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-sectors-comp">
+              <thead>
+                <tr>
+                  <th>Sector</th>
+                  <th>Pondere</th>
+                  <th>2025</th>
+                  <th>2026 est.</th>
+                  <th>2027</th>
+                  <th>2028</th>
+                  <th>2025→2028</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Retropolare OUG 79/2017 (Transferul Contribuțiilor)</h2>
+              <p class="card-subtitle">Factor multiplicativ γ aplicat seriilor brute anterioare lui ianuarie 2018 (n = 48 observații de calibrare).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-oug79">
+              <thead>
+                <tr>
+                  <th>Sector</th>
+                  <th>β pas</th>
+                  <th>Factor γ</th>
+                  <th>R²</th>
+                  <th>MoM brut 01/2018</th>
+                  <th>MoM ajustat</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Audit Suprapunere CAEN Rev. 2 vs. Rev. 3 (2025)</h2>
+              <p class="card-subtitle">Comparație pe 12 luni de suprapunere oficială INSSE pentru armonizarea seriilor istorice.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-caen">
+              <thead>
+                <tr>
+                  <th>Tip</th>
+                  <th>Sector</th>
+                  <th>Medie Rev.2</th>
+                  <th>Medie Rev.3</th>
+                  <th>Dif. medie %</th>
+                  <th>Max |dif| %</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKTEST & MODEL HORSE-RACE -->
+    <section id="tab-backtest" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Clasament Modele (Backtest Expanding-Window 1–24M)</h2>
+            <p class="card-subtitle">10 familii econometrice/ML + Ansambluri Stage 4. Test Diebold–Mariano (corecție HLN) față de Random Walk (rRMSE &lt; 1,00 indică depășirea benchmark-ului naiv).</p>
+          </div>
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="bt-target">Țintă</label>
+              <select id="bt-target">
+                <option value="u_bim_sa">Șomaj BIM (SA)</option>
+                <option value="u_anofm_sa_full">Șomaj ANOFM (SA)</option>
+                <option value="salariati_yoy_pct">Salariați YoY %</option>
+                <option value="w_net_yoy_privat_total_pct">Net Privat YoY %</option>
+                <option value="w_net_yoy_bugetar_pct">Net Bugetar YoY %</option>
+                <option value="w_real_yoy_fisher_pct">Real Fisher YoY %</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="bt-horizon">Orizont</label>
+              <select id="bt-horizon">
+                <option value="avg">Medie 1–24M</option>
+                <option value="1">h = 1 lună</option>
+                <option value="3">h = 3 luni</option>
+                <option value="6">h = 6 luni</option>
+                <option value="12" selected>h = 12 luni</option>
+                <option value="18">h = 18 luni</option>
+                <option value="24">h = 24 luni</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="bt-sample">Eșantion</label>
+              <select id="bt-sample">
+                <option value="full_oos">Full OOS</option>
+                <option value="ex_covid">Ex-COVID</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-leaderboard">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>n eval</th>
+                <th>RMSE</th>
+                <th>MAE</th>
+                <th>rRMSE vs RW</th>
+                <th>DM Stat (HLN)</th>
+                <th>p-val (mai bun)</th>
+                <th>Semnificație</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Profil rRMSE pe Orizonturi (1M → 24M)</h2>
+              <p class="card-subtitle">Top modele individuale vs. Ansamblul Optim și linia de referință Random Walk (1,00).</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-rrmse-horizon"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ponderi Ansamblu pe Orizont (RO_LaborCast)</h2>
+              <p class="card-subtitle">Combinație convexă non-negativă care se adaptează automat pe termen scurt vs. lung.</p>
+            </div>
+            <select id="weights-method">
+              <option value="Trimmed_InvMSE">Trimmed_InvMSE</option>
+              <option value="Stacking_SLSQP">Stacking_SLSQP</option>
+            </select>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-weights"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Panel Pooling CEE-5 (RO, BG, PL, CZ, HU)</h2>
+              <p class="card-subtitle">Reducerea RMSE a lui CEE_Pooled_Ridge vs. Ridge estimat exclusiv pe România (LCI YoY %).</p>
+            </div>
+          </div>
+          <div class="chart-box compact">
+            <canvas id="chart-cee-pool"></canvas>
+          </div>
+          <div class="callout teal mt-16" id="cee-verdict"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Audit Acoperire Predicție Conformală</h2>
+              <p class="card-subtitle">Acoperire empirică medie OOS comparată cu nivelul nominal țintă (50% / 80% / 95%).</p>
+            </div>
+          </div>
+          <div class="chart-box compact">
+            <canvas id="chart-conformal"></canvas>
+          </div>
+          <div class="callout mt-16">
+            Intervalele conformale distribuție-libere mențin o acoperire empirică superioară sau egală cu ținta nominală pe toate cele 3 niveluri, fără ipoteza de normalitate a reziduurilor.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STRUCTURAL CURVES & DIAGNOSTICS -->
+    <section id="tab-curves" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Curba Phillips Salarială (Privat YoY %)</h2>
+              <p class="card-subtitle" id="phillips-subtitle">Raportul V/U explică 77,8% din varianță, față de doar 47,4% folosind rata șomajului BIM.</p>
+            </div>
+            <div class="toggle-pills" role="group" aria-label="Axa X Curba Phillips">
+              <button type="button" class="active" data-phillips-x="vu">V/U (R²=0,778)</button>
+              <button type="button" data-phillips-x="u">u<sub>BIM</sub> (R²=0,474)</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-phillips"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Curba Beveridge (2007–2026)</h2>
+              <p class="card-subtitle">Relația inversă între șomajul BIM și rata locurilor de muncă vacante (JVR %) cu deplasare post-2021.</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-beveridge"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Legea lui Okun (Trimestrial, 2007–2026)</h2>
+              <p class="card-subtitle" id="okun-subtitle">Δu<sub>BIM</sub> vs. PIB real QoQ (%). Elasticitate −0,099 full sample / −0,091 non-COVID.</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-okun"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Audit Fisher Indirect vs. Modelare Directă (Real YoY %)</h2>
+              <p class="card-subtitle">Comparație RMSE pe orizonturi între prognoza directă a salariului real și identitatea Fisher.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-fisher">
+              <thead>
+                <tr>
+                  <th>Orizont</th>
+                  <th>Metodă</th>
+                  <th>Tip</th>
+                  <th>RMSE</th>
+                  <th>MAE</th>
+                  <th>rRMSE vs RW</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Audit Multicoliniaritate (VIF — Top Predictori per Țintă)</h2>
+            <p class="card-subtitle">Toți predictorii selectați în specificațiile înghețate respectă pragul strict de stabilitate VIF &lt; 10.</p>
+          </div>
+          <select id="vif-target-filter">
+            <option value="all">Toate țintele</option>
+            <option value="u_bim_sa">u_bim_sa</option>
+            <option value="u_anofm_sa_full">u_anofm_sa_full</option>
+            <option value="salariati_yoy_pct">salariati_yoy_pct</option>
+            <option value="w_net_yoy_privat_total_pct">w_net_yoy_privat_total_pct</option>
+            <option value="w_net_yoy_bugetar_pct">w_net_yoy_bugetar_pct</option>
+            <option value="w_real_yoy_fisher_pct">w_real_yoy_fisher_pct</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table id="table-vif">
+            <thead>
+              <tr>
+                <th>Țintă</th>
+                <th>Predictor</th>
+                <th>Bloc economic</th>
+                <th>Rang</th>
+                <th>VIF</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: METHODOLOGY & DELIVERABLES -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Arhitectura Pipeline-ului în 4 Straturi (RO-LaborCast 12–24M)</h2>
+            <p class="card-subtitle">Flux complet reproductibil, zero look-ahead bias, auditat automat prin 24/24 teste QA trecute.</p>
+          </div>
+          <span class="badge badge-teal">24 / 24 QA PASS</span>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-card">
+            <div class="arch-step">Etapa 1 · ETL &amp; Armonizare</div>
+            <h3>Date &amp; Corecții Fiscale</h3>
+            <ul>
+              <li>Panel lunar RO: 348 × 246 serii</li>
+              <li>Panel trimestrial RO: 108 × 46 serii</li>
+              <li>Retropolare OUG 79/2017 (R² ≥ 0,9941)</li>
+              <li>Armonizare CAEN Rev. 2 → Rev. 3</li>
+              <li>Panel european CEE-5 (RO, PL, CZ, HU, BG)</li>
+            </ul>
+          </div>
+          <div class="arch-card s2">
+            <div class="arch-step">Etapa 2 · Diagnostice</div>
+            <h3>Testare &amp; Selecție</h3>
+            <ul>
+              <li>Staționaritate ADF/KPSS (90 serii)</li>
+              <li>Cauzalitate Granger FDR (109/184 sem.)</li>
+              <li>Curbe Okun, Beveridge &amp; Phillips V/U</li>
+              <li>Asimetrie Privat vs. Bugetar</li>
+              <li>Selecție blocuri + audit VIF &lt; 10</li>
+            </ul>
+          </div>
+          <div class="arch-card s3">
+            <div class="arch-step">Etapa 3 · Backtest OOS</div>
+            <h3>10 Familii + CEE-5</h3>
+            <ul>
+              <li>12.804 predicții expanding-window</li>
+              <li>0 eșecuri de convergență / 0 fallback</li>
+              <li>Teste Diebold–Mariano cu corecție HLN</li>
+              <li>Audit ragged-edge pe vintage-uri reale</li>
+              <li>CEE Pooled Ridge câștigă 4/4 orizonturi</li>
+            </ul>
+          </div>
+          <div class="arch-card s4">
+            <div class="arch-step">Etapa 4 · Producție</div>
+            <h3>Ensemble &amp; Reconciliere</h3>
+            <ul>
+              <li>RO_LaborCast_Ensemble_Opt pe h=1..24</li>
+              <li>Predicție Conformală 50% / 80% / 95%</li>
+              <li>3 scenarii: Baseline, Upside, Downside</li>
+              <li>Identitate exactă Fisher pentru salariul real</li>
+              <li>Reconciliere 5 sectoare (&lt; 10<sup>−11</sup> RON)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ecuații Cheie ale Modelului</h2>
+            <p class="card-subtitle">Formulare compactă a relațiilor contabile, econometrice și de calibrare a incertitudinii.</p>
+          </div>
+        </div>
+        <div class="eq-grid">
+          <div class="eq-card">
+            <div class="eq-label">1. Identitatea Fisher Exactă (Salariu Real)</div>
+            <div class="eq-formula">w_real,t = ((1 + w_nom,t / 100) / (1 + IPC_t / 100) − 1) × 100</div>
+            <div class="eq-note">Garantează coerența exactă între salariul nominal, inflația IPC și puterea de cumpărare.</div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-label">2. Reconcilierea Contabilă pe 5 Sectoare</div>
+            <div class="eq-formula">W_net,total = Σ_s θ_s · W_net,s  ;  W_brut = W_net / (1 − τ_emp)</div>
+            <div class="eq-note">s ∈ {IT&amp;C, Construcții, Agro/Alim., Privat rest, Bugetar}, Σ θ_s = 1,0000, τ_emp = 40,06%.</div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-label">3. Retropolare OUG 79/2017 (Brut)</div>
+            <div class="eq-formula">W_brut,adj = W_brut,raw · exp(β_step) = W_brut,raw · γ  (t &lt; 2018-01)</div>
+            <div class="eq-note">Neutralizează saltul mecanic de ≈ +20% generat de transferul contribuțiilor sociale.</div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-label">4. Curba Phillips cu Tensiunea V/U</div>
+            <div class="eq-formula">w_priv,t = c + β · (V/U)_t + δ_1 · IPC_t + δ_2 · E[IPC]_4Q + δ_3 · ULC_t + ε_t</div>
+            <div class="eq-note">R² = 0,778 (V/U) comparativ cu R² = 0,474 folosind exclusiv rata șomajului BIM.</div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-label">5. Ansamblu Convex Adaptiv (Stage 4)</div>
+            <div class="eq-formula">ŷ_ens(h) = Σ_m w_m(h) · ŷ_m(h) ,   w_m(h) ≥ 0 ,   Σ_m w_m(h) = 1</div>
+            <div class="eq-note">Ponderi calibrate causal pe erorile istorice out-of-sample (Trimmed_InvMSE &amp; Stacking SLSQP).</div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-label">6. Predicție Conformală Split (α ∈ {0,50; 0,20; 0,05})</div>
+            <div class="eq-formula">C_(1−α)(h) = [ ŷ_ens(h) − q_(1−α)(h) ,  ŷ_ens(h) + q_(1−α)(h) ]</div>
+            <div class="eq-note">Acoperire empirică medie OOS: 57,9% (nom. 50%), 88,5% (nom. 80%), 95,8% (nom. 95%).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Livrabile Oficiale &amp; Documentație</h2>
+            <p class="card-subtitle">Descarcă direct lucrarea de cercetare, prezentarea executivă și raportul final în format PDF/PPTX sau accesează codul sursă pe GitHub.</p>
+          </div>
+        </div>
+        <div class="grid-3" id="deliverables-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>RO-LaborCast 12–24M</strong> · Prognoză econometrică și ML pentru piața muncii din România (2026–2028). Surse date: INSSE, Eurostat, ANOFM, BNR, CE/ECFIN, BCR PMI.</div>
+      <div>
+        <a href="https://github.com/adicodirlasu/ro-labor-market-model" target="_blank" rel="noopener">Repository GitHub ↗</a>
+        &nbsp;·&nbsp;
+        <a id="footer-drive-link" href="https://drive.google.com/drive/folders/17MjrZIf7i6UOzkOvzxT4VFHRmIPiqpMJ" target="_blank" rel="noopener">Arhivă Google Drive ↗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

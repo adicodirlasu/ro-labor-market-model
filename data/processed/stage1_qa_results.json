@@ -1,0 +1,59 @@
+{
+  "test1_zero_lookahead": {
+    "status": "PASS",
+    "last_w_net_total": "2024-10",
+    "last_u_bim_sa": "2024-10",
+    "last_ipc_yoy_pct": "2024-11",
+    "bnr_latest_edition": "2024-11",
+    "last_pib_q": "2024-Q3",
+    "last_layoffs_backfill": "2024-07"
+  },
+  "test2_oug79_neutralization": {
+    "status": "PASS",
+    "mom_201801_raw_pct": 13.13,
+    "mom_201801_adj_pct": -5.81,
+    "mom_201801_net_pct": -5.52,
+    "mom_gap_vs_net_pp": -0.29,
+    "yoy_201712_adj_pct": 12.44,
+    "yoy_201801_raw_pct": 30.78,
+    "yoy_201801_adj_pct": 8.87,
+    "yoy_201801_net_pct": 8.0
+  },
+  "test3_accounting_identity": {
+    "status": "PASS",
+    "max_abs_err_ron": 1.8189894035458565e-12
+  },
+  "test4_tax_wedge": {
+    "status": "PASS",
+    "mae_pp_2018_2026": {
+      "total": 2.5,
+      "bugetar": 0.69,
+      "privat_rest": 2.09
+    },
+    "oug156_202501_jumps": {
+      "itc": {
+        "legal_pp": 6.48,
+        "emp_pp": 2.29
+      },
+      "constructii": {
+        "legal_pp": 11.25,
+        "emp_pp": 7.35
+      },
+      "agro_alim": {
+        "legal_pp": 11.25,
+        "emp_pp": 5.29
+      }
+    }
+  },
+  "test5_fisher_identity": {
+    "status": "PASS",
+    "max_abs_err": 0.0
+  },
+  "test6_hamilton_gap": {
+    "status": "PASS",
+    "n_obs": 73,
+    "first": "2008-Q3",
+    "last": "2026-Q3",
+    "last_val_pct": -1.07
+  }
+}

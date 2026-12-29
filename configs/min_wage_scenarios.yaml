@@ -1,0 +1,50 @@
+# RO-LaborCast 12-24M — Scenarii salariu minim & sumă netaxabilă (2026–2028)
+# Până la 2027-06 valorile sunt ADOPTATE legal (HG nr. 146/2026, OUG nr. 156/2024, OUG nr. 54/2026).
+# Începând cu 2027-07, valorile reprezintă exclusiv scenarii de lucru stocate în coloane `scen_*`.
+
+adopted:
+  general_ron:
+    "2026-07..2027-06": 4325
+    act: "HG nr. 146/2026"
+  constructii_ron:
+    "2023-11..2027-06": 4582
+    act: "OUG nr. 93/2023 + OUG nr. 156/2024 art. LXIX"
+  suma_netaxabila_ron:
+    "2026-01..2026-06": { suma: 300, prag_brut: 4300, act: "OUG nr. 89/2025" }
+    "2026-07..2026-12": { suma: 200, prag_brut: 4600, act: "OUG nr. 89/2025" }
+    "2027-01..2027-06": { suma: 200, prag_brut: 4600, act: "OUG nr. 54/2026 art. 60" }
+    "2027-07..2027-12": { suma: 100, prag_brut: 4800, act: "OUG nr. 54/2026 art. 60" }
+
+scenarios_2027h2_2028:
+  baseline:
+    description: "Traiectorie de bază (aliniere treptată la Directiva UE / Legea nr. 283/2024)"
+    general_ron:
+      "2027-07..2028-06": 4600
+      "2028-07..2028-12": 4900
+    constructii_ron:
+      "2027-07..2028-06": 4600
+      "2028-07..2028-12": 4900
+    suma_netaxabila_ron:
+      "2028-01..2028-12": { suma: 0, prag_brut: null }
+
+  upside:
+    description: "Scenariu salariu minim accelerat / presiune inflaționistă"
+    general_ron:
+      "2027-07..2028-06": 4700
+      "2028-07..2028-12": 5100
+    constructii_ron:
+      "2027-07..2028-06": 4700
+      "2028-07..2028-12": 5100
+    suma_netaxabila_ron:
+      "2028-01..2028-12": { suma: 100, prag_brut: 5200 }
+
+  downside:
+    description: "Scenariu de încetinire economică / înghețare temporară"
+    general_ron:
+      "2027-07..2028-06": 4325
+      "2028-07..2028-12": 4550
+    constructii_ron:
+      "2027-07..2028-06": 4582
+      "2028-07..2028-12": 4582
+    suma_netaxabila_ron:
+      "2028-01..2028-12": { suma: 0, prag_brut: null }

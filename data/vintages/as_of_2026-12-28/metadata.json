@@ -1,0 +1,19 @@
+{
+  "as_of_date": "2026-12-28",
+  "last_ipc_yoy_pct": "2026-11",
+  "last_u_bim_sa": "2026-10",
+  "last_u_anofm_nsa": "2026-10",
+  "last_w_net_total": "2026-10",
+  "last_w_brut_raw_total": "2026-10",
+  "last_anofm_layoffs_actual": "2025-12",
+  "last_pib_real_q": "2026-Q3",
+  "last_jvs_q": "2026-Q3",
+  "bnr_latest_edition": "2026-11",
+  "cnsp_available_vintages": [
+    "PRIMAVARA_2026",
+    "RECTIFICARE_OCT_2026",
+    "TOAMNA_2025",
+    "TOAMNA_2026",
+    "VARA_2025"
+  ]
+}

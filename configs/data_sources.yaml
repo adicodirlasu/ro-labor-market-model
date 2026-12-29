@@ -1,0 +1,222 @@
+# RO-LaborCast 12-24M — Configurație surse de date și calendar ragged-edge
+# Valorile pub_lag_days reprezintă decalajul tipic (zile calendaristice după
+# ultima zi a lunii/trimestrului de referință) până la publicarea oficială.
+
+version: "1.0"
+reference_date: "2026-12-28"
+
+monthly_groups:
+  markets_energy:
+    pub_lag_days: 1
+    is_known_future: false
+    description: "Piețe financiare, cursuri valutare și energie (BNR, BCE, Brent, TTF)"
+    source: "OneDrive Date_macro_financiare.csv"
+    columns:
+      - ro_policy_rate
+      - robor_3m
+      - eurron
+      - ecb_policy_rate
+      - euribor_3m
+      - brent_usd
+      - ttf_eur
+      - ro_reer
+      - ro_ircc_applicable
+
+  google_trends:
+    pub_lag_days: 1
+    is_known_future: false
+    description: "Google Trends România (coșuri istorice cu ancoră fixă)"
+    source: "date_suplimentare/37_trends_comun_istoric.csv, 38_trends_joburi_istoric.csv, 40_trends_somaj_istoric.csv"
+    columns:
+      - gtrends_common_ajutor_somaj
+      - gtrends_common_anofm
+      - gtrends_common_locuri_munca
+      - gtrends_jobs_locuri_munca
+      - gtrends_jobs_anofm
+      - gtrends_unemp_ajutor_somaj
+      - gtrends_unemp_anofm
+
+  surveys_pmi:
+    pub_lag_days: 2
+    is_known_future: false
+    description: "Sondaje de încredere DG ECFIN, BCR PMI și indicatori externi DE/EA"
+    source: "date_suplimentare/36_lunar_cee_COMPLETAT.csv, 26_DG_ECFIN_constructii_Q2_factori_limitativi_lunar.csv, date_ramase/08_BCR_PMI"
+    columns:
+      - ecfin_esi
+      - ecfin_cci
+      - ecfin_csmci
+      - ecfin_ici
+      - ecfin_rci
+      - ecfin_sci
+      - ecfin_eei
+      - ecfin_ceme_bal
+      - ecfin_ieme_bal
+      - ecfin_rem_bal
+      - ecfin_seem_bal
+      - ecfin_ue_ny_sa
+      - ecfin_buil_labour_limit_sa
+      - bcr_pmi_headline_sa
+      - bcr_pmi_dev_50
+      - bcr_pmi_mom
+      - bcr_pmi_expansion
+      - de_ifo_climate
+      - de_ifo_situation
+      - de_ifo_expectations
+      - de_pmi_mfg_final
+      - de_pmi_comp_final
+      - de_pmi_serv_final
+      - de_zew_expectations
+      - ea_zew_expectations
+      - cfa_indicator_pct
+      - cfa_eurron_6m
+      - cfa_eurron_12m
+      - cfa_infl_12m
+
+  prices_cpi:
+    pub_lag_days: 14
+    is_known_future: false
+    description: "IPC România (INS), CORE, HICP (RO și Zona Euro), PPI"
+    source: "OneDrive Date_macro_financiare.csv + date_ramase/13_IPC_HICP_lunar_deflator_salarii_reale_RO_2000_2026.csv"
+    columns:
+      - ipc_index_2020_100
+      - ipc_yoy_pct
+      - ro_core_yoy
+      - ro_ppi_yoy
+      - ro_hicp_yoy
+      - ro_hicp_index_2015_100
+      - ro_hicp_mom_pct
+      - ea_hicp_yoy
+      - ea_hicp_index
+
+  unemployment_monthly:
+    pub_lag_days: 33
+    is_known_future: false
+    description: "Șomaj lunar BIM (Eurostat une_rt_m / INS AMIGO) și șomaj înregistrat ANOFM"
+    source: "36_lunar_cee_COMPLETAT.csv, 10_INS_AMIGO_lunar_varsta.csv, Somaj_inregistrat_lunar_RO.csv, 01_ANOFM_fluxuri_lunare_COMPLETAT.csv"
+    columns:
+      - u_bim_sa
+      - u_bim_nsa
+      - u_bim_youth_sa
+      - u_bim_25_74_sa
+      - someri_bim_sa_mii
+      - u_anofm_nsa
+      - someri_anofm_total
+      - someri_anofm_indemnizati
+      - someri_anofm_neindemnizati
+      - anofm_intrari_total
+      - anofm_intrari_noi
+      - anofm_intrari_noi_indemnizati
+      - anofm_intrari_reinnoiri
+      - anofm_iesiri_total
+      - anofm_iesiri_incadrare
+      - spread_u_bim_minus_anofm
+      - sahm_rule_ro_bim
+
+  wages_activity:
+    pub_lag_days: 45
+    is_known_future: false
+    description: "Câștiguri salariale INS (FOM106/107), efectiv salariați, IPI, comerț, servicii, construcții"
+    source: "FOM106D/G, FOM107D/G, FOM105G, baze_salariale_lunare_model.csv, Date_macro_financiare.csv"
+    columns_prefix:
+      - w_net_
+      - w_brut_
+      - w_real_
+      - salariati_efectiv_
+      - share_emp_
+      - tau_emp_
+      - disp_wage_
+      - diff_yoy_pub_minus_priv
+      - kaitz_general_lag1
+      - kaitz_constructii_lag1
+      - kaitz_x_d12_min_wage
+      - ro_ipi_index
+      - ro_retail_index
+      - ro_services_pop_index
+      - ro_construction_index
+      - de_ipi_b_d
+      - de_ipi_c
+      - ro_new_orders_i21
+      - ro_tourism_nights
+      - ro_permits_bprm_sqm
+      - load_mwh
+      - temp_c
+      - precip_mm
+      - hdd18
+      - cdd18
+      - ro_new_cars
+      - ro_imo_ask_price
+
+  anofm_annual_report_backfill:
+    pub_lag_days: 120
+    is_known_future: false
+    annual_report_backfill: true
+    description: "Concedieri colective lunare reconstruite din rapoartele anuale ANOFM (2018-2025)"
+    source: "date_ramase/01_ANOFM_concedieri_colective_lunar_2018_2025.csv"
+    columns:
+      - anofm_layoffs_est
+      - anofm_layoffs_actual
+      - anofm_layoffs_ratio_pct
+
+  igi_annual_backfill:
+    pub_lag_days: 90
+    is_known_future: false
+    description: "Indicatori anuali IGI / WorkinRomania (contingentul e known_future, avizele/vizele/permisele sunt realizări)"
+    source: "date_ramase/12_IGI_WorkinRomania_contingente_avize_vize_permise_2017_2027_COMPLETAT.csv"
+    columns:
+      - igi_avize_emise_an
+      - igi_cereri_aviz_an
+      - igi_vize_dam_eliberate_an
+      - igi_permise_angajare_an
+
+  fiscal_known_future:
+    pub_lag_days: 0
+    is_known_future: true
+    description: "Parametri legiferați: cote contribuții, impozit, sumă netaxabilă, salariu minim adoptat, contingent IGI"
+    source: "date_ramase/04_Matrice_fiscala_salarii_RO_lunar_2000_2028_COMPLETAT.csv + 04_facilitati_sectoriale_lunar_2000_2028.csv"
+    columns_prefix:
+      - cas_
+      - cass_
+      - somaj_pct_
+      - cci_pct
+      - fgcs_pct
+      - cam_pct
+      - impozit_venit_pct
+      - suma_netaxabila_ron
+      - prag_brut_suma_netaxabila_ron
+      - min_wage_
+      - tau_legal_
+      - tax_wedge_
+      - facilitate_activa_
+      - igi_contingent_total
+      - brk_
+      - sample_weight_covid
+
+  bnr_vintages:
+    pub_lag_days: 0
+    is_known_future: false
+    description: "Ediții trimestriale Raportul asupra inflației BNR (85 ediții: 2005-08..2026-11)"
+    source: "date_ramase/07_Prognoza_IPC_pe_editii_2005_2026_COMPLETAT.csv"
+    vintage_mapping: "editie YYYY-MM devine disponibilă la sfârșitul lunii respective (pub_lag_days=0 după editie)"
+
+quarterly_groups:
+  jvs_beveridge:
+    pub_lag_days: 50
+    description: "Locuri de muncă vacante (INS LMV / Eurostat JVS), JVR privat vs. public, Beveridge V/U și deficit forță muncă ECFIN"
+    columns_prefix:
+      - jvs_
+      - jvr_
+      - beveridge_
+      - ecfin_fl_
+
+  national_accounts_lfs:
+    pub_lag_days: 68
+    description: "Conturi naționale (PIB, GVA, deflator), ULC, LCI și LFS slack"
+    columns_prefix:
+      - pib_
+      - gva_
+      - ulc_
+      - lci_
+      - lfs_
+      - de_gdp_
+      - ea_gdp_
+      - hamilton_gap_
