@@ -1,0 +1,59 @@
+{
+  "as_of_date": "2026-12-29",
+  "run_timestamp_utc": "2026-12-29T12:09:50+00:00",
+  "offline_mode": true,
+  "local_sync": [
+    {
+      "source": "/Users/adicodirlasu/Library/CloudStorage/OneDrive-Personal/My Work/Professional/AI/Codex/Date macro/Date_macro_financiare.csv",
+      "target": "external/Date_macro_financiare.csv",
+      "action": "up_to_date"
+    }
+  ],
+  "api_updates": [],
+  "series_freshness": {
+    "u_bim_sa_ro": {
+      "last_period": "2026-10",
+      "lag_months": 2,
+      "needs_web_check": false,
+      "source": "Eurostat une_rt_m"
+    },
+    "u_anofm_ro": {
+      "last_period": "2026-10",
+      "lag_months": 2,
+      "needs_web_check": false,
+      "source": "ANOFM / INS SOM101A"
+    },
+    "w_net_insse_ro": {
+      "last_period": "2026-10",
+      "lag_months": 2,
+      "needs_web_check": false,
+      "source": "INSSE FOM106G/FOM107G"
+    },
+    "ipc_yoy_ro": {
+      "last_period": "2026-11",
+      "last_hicp_period": "2025-12",
+      "lag_months": 1,
+      "needs_web_check": false,
+      "source": "INSSE IPC / Eurostat prc_hicp_manr"
+    },
+    "eurron_ecb": {
+      "last_period": "2026-11",
+      "lag_months": 1,
+      "needs_web_check": false,
+      "source": "ECB EXR API / BNR"
+    },
+    "bcr_pmi_ro": {
+      "last_period": "2026-11",
+      "lag_months": 1,
+      "needs_web_check": false,
+      "source": "S&P Global / BCR Romania PMI"
+    },
+    "cee_lci_q_ro": {
+      "last_period": "2026-Q3",
+      "lag_months": null,
+      "needs_web_check": false,
+      "source": "Eurostat lc_lci_r2_q"
+    }
+  },
+  "needs_web_check": []
+}

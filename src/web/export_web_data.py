@@ -148,13 +148,27 @@ def main() -> None:
             fallbacks = int(bt_preds[c].sum())
             break
 
+    # Dynamic dates from actual data + optional freshness metadata
+    freshness_path = DATA_DIR / "live_data_freshness.json"
+    as_of_date = "2026-12-28"
+    if freshness_path.exists():
+        try:
+            as_of_date = json.loads(freshness_path.read_text(encoding="utf-8")).get("as_of_date", as_of_date)
+        except Exception:
+            pass
+    last_actual_month = str(monthly["u_bim_sa"].dropna().index.max())
+    last_ipc_month = str(monthly["ipc_yoy_pct"].dropna().index.max())
+    last_quarterly = str(quarterly["pib_real_qoq_pct"].dropna().index.max())
+    fc_min = str(forecasts_df["month"].min())
+    fc_max = str(forecasts_df["month"].max())
+
     meta = {
         "model_name": "RO-LaborCast 12–24M",
-        "as_of": "2026-12-28",
-        "last_actual_month": "2026-10",
-        "last_ipc_month": "2026-11",
-        "last_quarterly": "2026-Q3",
-        "forecast_range": ["2026-11", "2028-10"],
+        "as_of": as_of_date,
+        "last_actual_month": last_actual_month,
+        "last_ipc_month": last_ipc_month,
+        "last_quarterly": last_quarterly,
+        "forecast_range": [fc_min, fc_max],
         "qa_passed": qa_passed if qa_total else 24,
         "qa_total": qa_total if qa_total else 24,
         "oos_predictions": int(len(bt_preds)),
@@ -172,7 +186,7 @@ def main() -> None:
         },
     }
 
-    # History monthly (2019-01 .. 2026-10)
+    # History monthly (2019-01 .. last_actual_month)
     hist_cols = [
         "u_bim_sa",
         "u_anofm_sa_full",
@@ -192,7 +206,7 @@ def main() -> None:
         "w_net_spliced_privat_rest",
         "min_wage_general_ron",
     ]
-    h = monthly.loc[(monthly.index >= "2019-01") & (monthly.index <= "2026-10"), hist_cols].copy()
+    h = monthly.loc[(monthly.index >= "2019-01") & (monthly.index <= last_actual_month), hist_cols].copy()
     h.insert(0, "month", h.index.astype(str))
     hist_round = {c: (0 if "ron" in c or "w_net_spliced" in c or "w_brut_" in c else 2) for c in hist_cols}
     hist_round["salariati_efectiv_mii"] = 1

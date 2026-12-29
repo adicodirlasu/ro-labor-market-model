@@ -187,8 +187,10 @@ def _reconstruct_levels_and_sectors(
         for s in ["itc", "constructii", "agro_alim", "privat_rest"]
     }
 
-    # Recent relative YoY tilt vs privat_total (2025-11..2026-10, damped gently to 0 over 24M)
-    l12 = hist.loc["2025-11":"2026-10"]
+    # Recent relative YoY tilt vs privat_total (latest 12M ending at origin, damped gently to 0 over 24M)
+    latest_m = str(hist.index.max())
+    tilt_start = _add_months(latest_m, -11)
+    l12 = hist.loc[tilt_start:latest_m]
     priv_12 = float(l12["w_net_yoy_privat_total_pct"].mean())
     rel_tilt = {
         s: float(l12[f"w_net_yoy_{s}_pct"].mean() - priv_12)
@@ -270,12 +272,21 @@ def main() -> None:
     cee_anc = pd.read_csv(S4 / "cee_wage_anchor_2026_2028.csv")
     pm_cee = pd.read_parquet(PROC / "panel_cee_monthly.parquet")
     pm_cee["month"] = pm_cee["month"].astype(str).str.strip()
-    hist_full = pd.read_parquet(S2_PANEL).loc["2007-01":"2026-10"].copy()
+    import os
+    vint_root = ROOT / "data" / "vintages"
+    env_asof = os.environ.get("RO_LABORCAST_ASOF", "").strip()
+    if env_asof:
+        asof_name = env_asof if env_asof.startswith("as_of_") else f"as_of_{env_asof}"
+    else:
+        avail_v = sorted(p.name for p in vint_root.iterdir() if p.is_dir() and p.name.startswith("as_of_"))
+        asof_name = avail_v[-1] if avail_v else "as_of_2026-12-28"
 
-    vp_base, origin_m = _build_vintage_stage2_panel("as_of_2026-12-28", pm_cee)
-    print(f"Generating live 2026-11..2028-10 forecasts from as_of_2026-12-28 (origin={origin_m}) ...")
+    vp_base, origin_m = _build_vintage_stage2_panel(asof_name, pm_cee)
+    m_start_12 = _add_months(origin_m, -11)
+    hist_full = pd.read_parquet(S2_PANEL).loc["2007-01":origin_m].copy()
+    print(f"Generating live 24M forecasts from {asof_name} (origin={origin_m}, 12M window={m_start_12}..{origin_m}) ...")
 
-    l12 = hist_full.loc["2025-11":"2026-10"]
+    l12 = hist_full.loc[m_start_12:origin_m]
     shares_12m = {
         "bugetar": float(l12["share_emp_bugetar"].mean()),
         "privat": float(l12["share_emp_privat"].mean()),

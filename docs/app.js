@@ -534,7 +534,7 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          cutoffLine: { label: "2026-10", text: "2026-10", color: "#94a3b8" },
+          cutoffLine: { label: state.data.meta.last_actual_month, text: state.data.meta.last_actual_month, color: "#94a3b8" },
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 10, maxRotation: 0 } },
@@ -595,7 +595,7 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          cutoffLine: { label: "2026-10", text: "2026-10", color: "#94a3b8" },
+          cutoffLine: { label: state.data.meta.last_actual_month, text: state.data.meta.last_actual_month, color: "#94a3b8" },
           hRefLine: { value: 0, color: "#94a3b8", text: "" },
         },
         scales: {
@@ -899,7 +899,7 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          cutoffLine: { label: "2026-10", text: "Ultima obs. (2026-10)", color: "#64748b" },
+          cutoffLine: { label: state.data.meta.last_actual_month, text: `Ultima obs. (${state.data.meta.last_actual_month})`, color: "#64748b" },
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } },
