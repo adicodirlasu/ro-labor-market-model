@@ -134,7 +134,26 @@ def main() -> None:
     assert js.count("(") == js.count(")"), f"Unbalanced parens in app.js: {js.count('(')} vs {js.count(')')}"
     print(f"[PASS] 7. HTML/JS cross-check passed ({len(js_ids)} DOM IDs, {len(canvas_ids_js)} charts, balanced syntax).")
 
-    print("\nALL 7/7 WEB QA TESTS PASSED!")
+    # 8. Bilingual RO / EN i18n parity check
+    assert "./i18n.js" in html, "index.html must load ./i18n.js"
+    i18n_path = WEB / "i18n.js"
+    assert i18n_path.exists(), "docs/i18n.js missing"
+    i18n_txt = i18n_path.read_text(encoding="utf-8").strip()
+    assert i18n_txt.startswith("window.I18N = ") and i18n_txt.endswith(";"), "i18n.js must wrap pure JSON"
+    i18n_data = json.loads(i18n_txt[len("window.I18N = "):-1])
+    assert set(i18n_data.keys()) == {"ro", "en"}, f"Unexpected i18n languages: {i18n_data.keys()}"
+    ro_keys = set(i18n_data["ro"].keys())
+    en_keys = set(i18n_data["en"].keys())
+    assert ro_keys == en_keys, f"Key mismatch RO-EN={ro_keys - en_keys}, EN-RO={en_keys - ro_keys}"
+    for lang in ("ro", "en"):
+        empties = [k for k, v in i18n_data[lang].items() if not isinstance(v, str) or not v.strip()]
+        assert not empties, f"Empty i18n values in {lang}: {empties}"
+    html_i18n_keys = set(re.findall(r'data-i18n(?:-html)?="([^"]+)"', html))
+    missing_i18n = sorted(html_i18n_keys - ro_keys)
+    assert not missing_i18n, f"data-i18n keys missing from i18n.js: {missing_i18n}"
+    print(f"[PASS] 8. Bilingual RO/EN i18n parity verified ({len(ro_keys)} keys, {len(html_i18n_keys)} HTML bindings, 0 gaps).")
+
+    print("\nALL 8/8 WEB QA TESTS PASSED!")
 
 
 if __name__ == "__main__":

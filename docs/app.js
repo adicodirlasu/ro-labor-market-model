@@ -1,8 +1,21 @@
-/* RO-LaborCast 12–24M Interactive Dashboard */
+/* RO-LaborCast 12–24M Interactive Bilingual Dashboard (RO / EN) */
 (function () {
   "use strict";
 
+  function detectInitialLang() {
+    try {
+      const p = new URLSearchParams(window.location.search).get("lang");
+      if (p === "en" || p === "ro") return p;
+      const stored = window.localStorage.getItem("ro_laborcast_lang");
+      if (stored === "en" || stored === "ro") return stored;
+    } catch (_e) {
+      // Ignore storage access issues
+    }
+    return "ro";
+  }
+
   const state = {
+    lang: detectInitialLang(),
     data: null,
     scenario: "baseline",
     activeTab: "overview",
@@ -20,13 +33,13 @@
     charts: {},
   };
 
-  const TARGET_META = {
-    u_bim_sa: { label: "Șomaj BIM (ILO), SA", unit: "%", dec: 2, color: "#2563eb" },
-    u_anofm_sa_full: { label: "Șomaj ANOFM, SA", unit: "%", dec: 2, color: "#0d9488" },
-    salariati_yoy_pct: { label: "Efectiv Salariați (YoY)", unit: "%", dec: 2, color: "#7c3aed" },
-    w_net_yoy_privat_total_pct: { label: "Salariu Net Privat (YoY)", unit: "%", dec: 2, color: "#2563eb" },
-    w_net_yoy_bugetar_pct: { label: "Salariu Net Bugetar (YoY)", unit: "%", dec: 2, color: "#d97706" },
-    w_real_yoy_fisher_pct: { label: "Salariu Real Fisher (YoY)", unit: "%", dec: 2, color: "#0d9488" },
+  const TARGET_CONFIG = {
+    u_bim_sa: { unit: "%", dec: 2, color: "#2563eb" },
+    u_anofm_sa_full: { unit: "%", dec: 2, color: "#0d9488" },
+    salariati_yoy_pct: { unit: "%", dec: 2, color: "#7c3aed" },
+    w_net_yoy_privat_total_pct: { unit: "%", dec: 2, color: "#2563eb" },
+    w_net_yoy_bugetar_pct: { unit: "%", dec: 2, color: "#d97706" },
+    w_real_yoy_fisher_pct: { unit: "%", dec: 2, color: "#0d9488" },
   };
 
   const SCEN_META = {
@@ -40,10 +53,85 @@
     "#0891b2", "#4f46e5", "#65a30d", "#db2777", "#64748b",
   ];
 
-  // Number formatting (Romanian locale conventions)
+  // i18n helper
+  function t(key, vars) {
+    const dict = (window.I18N && window.I18N[state.lang]) || (window.I18N && window.I18N.ro) || {};
+    let str = dict[key] !== undefined ? dict[key] : key;
+    if (vars) {
+      Object.entries(vars).forEach(([k, v]) => {
+        str = str.replaceAll(`{${k}}`, String(v));
+      });
+    }
+    return str;
+  }
+
+  function targetLabel(targetKey) {
+    return t(`lbl_t_${targetKey}`);
+  }
+
+  function locale() {
+    return state.lang === "en" ? "en-US" : "ro-RO";
+  }
+
+  function applyStaticTranslations() {
+    document.documentElement.lang = state.lang;
+    document.title = t("page_title");
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", t("meta_desc"));
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+
+    // Update dynamic Phillips button text (R2 decimal separator)
+    const btnPhilU = document.getElementById("btn-phillips-u");
+    if (btnPhilU) {
+      btnPhilU.innerHTML = state.lang === "en" ? "u<sub>ILO</sub> (R²=0.474)" : "u<sub>BIM</sub> (R²=0,474)";
+    }
+    const btnPhilVu = document.querySelector('[data-phillips-x="vu"]');
+    if (btnPhilVu) {
+      btnPhilVu.textContent = state.lang === "en" ? "V/U (R²=0.778)" : "V/U (R²=0,778)";
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lang === state.lang);
+    });
+
+    if (state.data) {
+      const m = state.data.meta;
+      const fs = document.getElementById("fan-subtitle");
+      if (fs) {
+        fs.textContent = t("fan_subtitle_fmt", {
+          m: m.last_actual_month,
+          f0: m.forecast_range[0],
+          f1: m.forecast_range[1],
+        });
+      }
+    }
+  }
+
+  function setLanguage(lang) {
+    if (lang !== "ro" && lang !== "en") return;
+    state.lang = lang;
+    try {
+      window.localStorage.setItem("ro_laborcast_lang", lang);
+    } catch (_e) {
+      // Ignore storage access issues
+    }
+    applyStaticTranslations();
+    if (state.data) {
+      hydrateMeta();
+      renderActiveTab();
+    }
+  }
+
+  // Number formatting (locale-aware)
   function fmtNum(v, dec = 2) {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-    return Number(v).toLocaleString("ro-RO", {
+    return Number(v).toLocaleString(locale(), {
       minimumFractionDigits: dec,
       maximumFractionDigits: dec,
     });
@@ -58,7 +146,7 @@
 
   function fmtRon(v) {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-    return `${Math.round(Number(v)).toLocaleString("ro-RO")} RON`;
+    return `${Math.round(Number(v)).toLocaleString(locale())} RON`;
   }
 
   function destroyChart(key) {
@@ -86,6 +174,16 @@
     });
   }
 
+  function translateCoverage(raw) {
+    const map = {
+      "12M realizat": "cov_12m_real",
+      "10M realizat + 2M prognoză": "cov_10m_2m",
+      "12M prognoză": "cov_12m_fc",
+      "10M prognoză (ian–oct)": "cov_10m_fc",
+    };
+    return map[raw] ? t(map[raw]) : raw;
+  }
+
   // Vertical cutoff line plugin for forecast origin
   const cutoffPlugin = {
     id: "cutoffLine",
@@ -109,7 +207,7 @@
       ctx.fillStyle = opts.color || "#475569";
       ctx.font = "600 11px Inter, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(opts.text || "Ultima observație", x - 6, yScale.top + 14);
+      ctx.fillText(opts.text || "", x - 6, yScale.top + 14);
       ctx.restore();
     },
   };
@@ -153,11 +251,13 @@
 
   // ---- DATA FETCH ----
   async function init() {
+    applyStaticTranslations();
     try {
       const resp = await fetch("./data/model_data.json");
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} la încărcarea datelor modelului`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       state.data = await resp.json();
       setupChartDefaults();
+      applyStaticTranslations();
       hydrateMeta();
       bindEvents();
       renderActiveTab();
@@ -165,27 +265,35 @@
     } catch (err) {
       document.getElementById("loading-banner").classList.add("hidden");
       const eb = document.getElementById("error-banner");
-      eb.textContent = `Nu s-au putut încărca datele modelului: ${err.message}`;
+      eb.textContent = `${t("error_prefix")}${err.message}`;
       eb.classList.remove("hidden");
     }
   }
 
   function hydrateMeta() {
     const m = state.data.meta;
-    document.getElementById("pill-asof").textContent = `Date: ${m.last_actual_month} / IPC ${m.last_ipc_month}`;
-    document.getElementById("pill-qa").textContent = `QA: ${m.qa_passed}/${m.qa_total} PASS`;
-    document.getElementById("pill-oos").textContent = `${m.oos_predictions.toLocaleString("ro-RO")} evaluări OOS · ${m.fallbacks} fallback`;
+    document.getElementById("pill-asof").textContent = t("pill_asof_fmt", { m: m.last_actual_month, ipc: m.last_ipc_month });
+    document.getElementById("pill-qa").textContent = t("pill_qa_fmt", { p: m.qa_passed, t: m.qa_total });
+    document.getElementById("pill-oos").textContent = t("pill_oos_fmt", {
+      n: m.oos_predictions.toLocaleString(locale()),
+      f: m.fallbacks,
+    });
     const c95 = m.conformal_summary && m.conformal_summary["95"] ? m.conformal_summary["95"].empirical_pct : 95.8;
-    document.getElementById("pill-conf").textContent = `Acoperire 95%: ${fmtNum(c95, 1)}%`;
+    document.getElementById("pill-conf").textContent = t("pill_conf_fmt", { v: fmtNum(c95, 1) });
     document.getElementById("footer-drive-link").href = m.drive_links.folder;
   }
 
   function bindEvents() {
+    // Language switcher
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
     // Global scenario segmented control
-    document.querySelectorAll(".seg-btn").forEach((btn) => {
+    document.querySelectorAll(".seg-btn[data-scenario]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.scenario = btn.dataset.scenario;
-        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".seg-btn[data-scenario]").forEach((b) => b.classList.toggle("active", b === btn));
         renderActiveTab();
       });
     });
@@ -193,15 +301,15 @@
     // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const t = btn.dataset.tab;
-        state.activeTab = t;
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
         document.querySelectorAll(".tab-btn").forEach((b) => {
           const on = b === btn;
           b.classList.toggle("active", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
         document.querySelectorAll(".tab-panel").forEach((p) => {
-          p.classList.toggle("active", p.id === `tab-${t}`);
+          p.classList.toggle("active", p.id === `tab-${tab}`);
         });
         renderActiveTab();
       });
@@ -300,27 +408,27 @@
     const kpis = [
       {
         cls: "",
-        label: `Șomaj BIM (ILO) · ${SCEN_META[sc].label}`,
+        label: t("kpi_u_bim_fmt", { sc: SCEN_META[sc].label }),
         value: `${fmtNum(r27.u_bim_sa_pct, 2)}%`,
-        meta: `<span class="badge badge-blue">2028: ${fmtNum(r28.u_bim_sa_pct, 2)}%</span> <span>vs 2026: ${fmtSigned(r27.u_bim_sa_pct - r26.u_bim_sa_pct, 2, " pp")}</span>`,
+        meta: `<span class="badge badge-blue">2028: ${fmtNum(r28.u_bim_sa_pct, 2)}%</span> <span>${t("kpi_vs26")}: ${fmtSigned(r27.u_bim_sa_pct - r26.u_bim_sa_pct, 2, " pp")}</span>`,
       },
       {
         cls: "teal",
-        label: `Salariu Net Total · ${SCEN_META[sc].label}`,
+        label: t("kpi_net_fmt", { sc: SCEN_META[sc].label }),
         value: fmtRon(r27.w_net_total_ron),
-        meta: `<span class="badge badge-teal">2028: ${fmtRon(r28.w_net_total_ron)}</span> <span>Brut '28: ${fmtRon(r28.w_brut_total_ron)}</span>`,
+        meta: `<span class="badge badge-teal">2028: ${fmtRon(r28.w_net_total_ron)}</span> <span>${t("kpi_brut28")}: ${fmtRon(r28.w_brut_total_ron)}</span>`,
       },
       {
         cls: r27.w_real_yoy_fisher_pct < 0 ? "amber" : "teal",
-        label: `Salariu Real Fisher (YoY)`,
+        label: t("kpi_real"),
         value: fmtSigned(r27.w_real_yoy_fisher_pct, 2, "%"),
-        meta: `<span class="badge ${r28.w_real_yoy_fisher_pct >= 0 ? "badge-teal" : "badge-amber"}">2028: ${fmtSigned(r28.w_real_yoy_fisher_pct, 2, "%")}</span> <span>IPC '28: ${fmtNum(r28.ipc_yoy_pct, 2)}%</span>`,
+        meta: `<span class="badge ${r28.w_real_yoy_fisher_pct >= 0 ? "badge-teal" : "badge-amber"}">2028: ${fmtSigned(r28.w_real_yoy_fisher_pct, 2, "%")}</span> <span>${t("kpi_ipc28")}: ${fmtNum(r28.ipc_yoy_pct, 2)}%</span>`,
       },
       {
         cls: "purple",
-        label: `Efectiv Salariați (medie)`,
-        value: `${fmtNum(r27.salariati_mii, 1)} mii`,
-        meta: `<span class="badge badge-slate">2028: ${fmtNum(r28.salariati_mii, 1)} mii</span> <span>YoY '28: ${fmtSigned(r28.salariati_yoy_pct, 2, "%")}</span>`,
+        label: t("kpi_emp"),
+        value: `${fmtNum(r27.salariati_mii, 1)} ${t("kpi_unit_k")}`,
+        meta: `<span class="badge badge-slate">2028: ${fmtNum(r28.salariati_mii, 1)} ${t("kpi_unit_k")}</span> <span>YoY '28: ${fmtSigned(r28.salariati_yoy_pct, 2, "%")}</span>`,
       },
     ];
 
@@ -343,16 +451,16 @@
 
   function renderFanChart() {
     const target = state.fanTarget;
-    const tMeta = TARGET_META[target];
+    const tCfg = TARGET_CONFIG[target];
+    const tLbl = targetLabel(target);
     const hist = state.data.history_monthly.filter((r) => r.month >= "2022-01");
     const fcActive = state.data.forecasts[state.scenario];
     const labels = [...hist.map((r) => r.month), ...fcActive.map((r) => r.month)];
     const nHist = hist.length;
     const lastHistVal = hist[nHist - 1][target];
-
     const datasets = [];
+    const lowTag = t("chart_band_lo_fmt", { lvl: "" });
 
-    // Bands only for baseline scenario (where Stage 4 calibrates conformal quantiles)
     if (!state.compareAll && state.scenario === "baseline") {
       const scColor = SCEN_META.baseline.color;
       const hexToRgba = (hex, a) => {
@@ -374,32 +482,30 @@
         const lo = [...pad, lastHistVal, ...fcActive.map((r) => r[`${target}_lo${lvl}`])];
         const hi = [...pad, lastHistVal, ...fcActive.map((r) => r[`${target}_hi${lvl}`])];
         datasets.push({
-          label: `Bandă ${lvl}% (inf)`,
+          label: t("chart_band_lo_fmt", { lvl }),
           data: lo,
           borderColor: "transparent",
           backgroundColor: "transparent",
           pointRadius: 0,
           tension: 0.2,
           fill: false,
-          isBand: true,
+          isBandLo: true,
         });
         datasets.push({
-          label: `Interval Conformal ${lvl}%`,
+          label: t("chart_band_fmt", { lvl }),
           data: hi,
           borderColor: "transparent",
           backgroundColor: hexToRgba(scColor, alpha),
           pointRadius: 0,
           tension: 0.2,
           fill: "-1",
-          isBand: true,
         });
       });
     } else if (!state.compareAll && state.scenario !== "baseline") {
-      // Show subtle Baseline reference curve when inspecting deterministic Upside/Downside
       const fcBase = state.data.forecasts.baseline;
       const pad = new Array(nHist - 1).fill(null);
       datasets.push({
-        label: "Referință Baseline",
+        label: t("chart_ref_baseline"),
         data: [...pad, lastHistVal, ...fcBase.map((r) => r[target])],
         borderColor: "#94a3b8",
         borderDash: [4, 4],
@@ -409,9 +515,8 @@
       });
     }
 
-    // Historical line
     datasets.push({
-      label: "Realizat (INSSE / ANOFM)",
+      label: t("chart_actual"),
       data: [...hist.map((r) => r[target]), ...new Array(fcActive.length).fill(null)],
       borderColor: "#0b1f3a",
       backgroundColor: "#0b1f3a",
@@ -421,13 +526,12 @@
       tension: 0.18,
     });
 
-    // Forecast line(s)
     const scenariosToPlot = state.compareAll ? ["baseline", "upside", "downside"] : [state.scenario];
     scenariosToPlot.forEach((sc) => {
       const fc = state.data.forecasts[sc];
       const pad = new Array(nHist - 1).fill(null);
       datasets.push({
-        label: `Prognoză ${SCEN_META[sc].label}`,
+        label: t("chart_fc_fmt", { sc: SCEN_META[sc].label }),
         data: [...pad, lastHistVal, ...fc.map((r) => r[target])],
         borderColor: SCEN_META[sc].color,
         backgroundColor: SCEN_META[sc].color,
@@ -450,20 +554,20 @@
           legend: {
             position: "top",
             labels: {
-              filter: (item, chart) => !chart.datasets[item.datasetIndex].label.endsWith("(inf)"),
+              filter: (item, chart) => !chart.datasets[item.datasetIndex].isBandLo,
             },
           },
           cutoffLine: {
             label: hist[nHist - 1].month,
-            text: `Ultima obs. (${hist[nHist - 1].month})`,
+            text: t("chart_last_obs_fmt", { m: hist[nHist - 1].month }),
             color: "#64748b",
           },
           tooltip: {
             callbacks: {
               label(ctx) {
-                if (ctx.dataset.label.endsWith("(inf)")) return null;
+                if (ctx.dataset.isBandLo) return null;
                 if (ctx.parsed.y === null) return null;
-                return ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y, tMeta.dec)}${tMeta.unit}`;
+                return ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y, tCfg.dec)}${tCfg.unit}`;
               },
             },
           },
@@ -474,12 +578,13 @@
             ticks: { maxTicksLimit: 14, maxRotation: 0 },
           },
           y: {
-            title: { display: true, text: `${tMeta.label} (${tMeta.unit})` },
+            title: { display: true, text: `${tLbl} (${tCfg.unit})` },
             grid: { color: "#eef2f7" },
           },
         },
       },
     });
+    void lowTag;
   }
 
   function renderWagesIpcChart() {
@@ -487,18 +592,14 @@
     const fc = state.data.forecasts[state.scenario];
     const labels = [...hist.map((r) => r.month), ...fc.map((r) => r.month)];
 
-    const net = [...hist.map((r) => r.w_net_spliced_total), ...fc.map((r) => r.w_net_total_ron)];
-    const brut = [...hist.map((r) => r.w_brut_adj2018_total), ...fc.map((r) => r.w_brut_total_ron)];
-    const ipc = [...hist.map((r) => r.ipc_yoy_pct), ...fc.map((r) => r.ipc_yoy_pct)];
-
     setChart("wagesIpc", "chart-wages-ipc", {
       type: "line",
       data: {
         labels,
         datasets: [
           {
-            label: "Brut Total (RON)",
-            data: brut,
+            label: t("chart_gross_total"),
+            data: [...hist.map((r) => r.w_brut_adj2018_total), ...fc.map((r) => r.w_brut_total_ron)],
             borderColor: "#1d4678",
             backgroundColor: "#1d4678",
             borderWidth: 2,
@@ -507,8 +608,8 @@
             yAxisID: "y",
           },
           {
-            label: "Net Total (RON)",
-            data: net,
+            label: t("chart_net_total"),
+            data: [...hist.map((r) => r.w_net_spliced_total), ...fc.map((r) => r.w_net_total_ron)],
             borderColor: "#2563eb",
             backgroundColor: "rgba(37,99,235,0.08)",
             borderWidth: 2.3,
@@ -518,8 +619,8 @@
             yAxisID: "y",
           },
           {
-            label: "Inflație IPC YoY (%)",
-            data: ipc,
+            label: t("chart_ipc_yoy"),
+            data: [...hist.map((r) => r.ipc_yoy_pct), ...fc.map((r) => r.ipc_yoy_pct)],
             borderColor: "#dc2626",
             borderDash: [5, 3],
             borderWidth: 1.9,
@@ -545,7 +646,7 @@
           },
           y1: {
             position: "right",
-            title: { display: true, text: "IPC YoY %" },
+            title: { display: true, text: state.lang === "en" ? "CPI YoY %" : "IPC YoY %" },
             grid: { drawOnChartArea: false },
           },
         },
@@ -564,7 +665,7 @@
         labels,
         datasets: [
           {
-            label: "Net Privat YoY (%)",
+            label: t("chart_net_priv_yoy"),
             data: [...hist.map((r) => r.w_net_yoy_privat_total_pct), ...fc.map((r) => r.w_net_yoy_privat_total_pct)],
             borderColor: "#2563eb",
             borderWidth: 2.3,
@@ -572,7 +673,7 @@
             tension: 0.2,
           },
           {
-            label: "Net Bugetar YoY (%)",
+            label: t("chart_net_pub_yoy"),
             data: [...hist.map((r) => r.w_net_yoy_bugetar_pct), ...fc.map((r) => r.w_net_yoy_bugetar_pct)],
             borderColor: "#d97706",
             borderWidth: 2.2,
@@ -580,7 +681,7 @@
             tension: 0.2,
           },
           {
-            label: "Real Fisher YoY (%)",
+            label: t("chart_real_yoy"),
             data: [...hist.map((r) => r.w_real_yoy_fisher_pct), ...fc.map((r) => r.w_real_yoy_fisher_pct)],
             borderColor: "#0d9488",
             borderDash: [5, 3],
@@ -608,13 +709,13 @@
 
   function renderAnnualTable() {
     const tbody = document.querySelector("#table-annual tbody");
-    const scLabel = { realizat: "Realizat", baseline_est: "Baseline (est.)", baseline: "Baseline", upside: "Upside", downside: "Downside" };
     tbody.innerHTML = state.data.annual_summary
       .map((r) => {
         const hl = r.scenario === state.scenario || (r.year === 2026 && state.scenario === "baseline");
+        const scLbl = t(`scen_${r.scenario}`);
         return `<tr class="${hl ? "highlight-row" : ""}">
-          <td><strong>${r.year}</strong> · ${scLabel[r.scenario] || r.scenario}</td>
-          <td>${r.coverage}</td>
+          <td><strong>${r.year}</strong> · ${scLbl}</td>
+          <td>${translateCoverage(r.coverage)}</td>
           <td>${fmtNum(r.u_bim_sa_pct, 2)}%</td>
           <td>${fmtNum(r.u_anofm_sa_pct, 2)}%</td>
           <td>${fmtNum(r.salariati_mii, 1)}</td>
@@ -637,7 +738,7 @@
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "RO_LaborCast_Tabel_Anual_2025_2028.csv";
+    a.download = state.lang === "en" ? "RO_LaborCast_Annual_Summary_2025_2028.csv" : "RO_LaborCast_Tabel_Anual_2025_2028.csv";
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -666,11 +767,9 @@
     const sh = state.data.meta.shares;
     const tau = state.data.meta.tau_emp_total;
 
-    // Estimated Stage 2 elasticities
     const okunBeta = -0.0914;
     const mwUnempBeta = 0.035;
 
-    // Sectoral pass-through coefficients (mw, cpi, gdp)
     const pt = {
       itc: { mw: 0.06, cpi: 0.38, gdp: 0.90 },
       constructii: { mw: 0.42, cpi: 0.42, gdp: 1.05 },
@@ -681,7 +780,6 @@
 
     return baseFc.map((row, idx) => {
       const h = idx + 1;
-      // Smooth ramp-in over 12 months
       const ramp = Math.min(1, 0.25 + 0.75 * (h / 12));
       const dU = ramp * (okunBeta * gdpPp + mwUnempBeta * mwPct);
       const uBim = Math.max(3.5, row.u_bim_sa + dU);
@@ -705,13 +803,11 @@
       const wTotal = sh.privat * wPriv + sh.bugetar * wBug;
       const wBrut = wTotal / (1 - tau);
 
-      // Recompute nominal YoY delta approximated vs baseline row
       const nomPctDiff = (wTotal / row.w_net_total_ron - 1) * 100;
       const baseNomYoY = ((1 + row.w_real_yoy_fisher_pct / 100) * (1 + row.ipc_yoy_pct / 100) - 1) * 100;
       const simNomYoY = baseNomYoY + nomPctDiff;
       const wReal = ((1 + simNomYoY / 100) / (1 + ipc / 100) - 1) * 100;
 
-      // Exact accounting verification residual
       const directSum = sh.itc * wItc + sh.constructii * wCon + sh.agro_alim * wAgr + sh.privat_rest * wRest + sh.bugetar * wBug;
       const aggErr = Math.abs(wTotal - directSum);
 
@@ -745,15 +841,13 @@
     const baseFc = state.data.forecasts.baseline;
     const simFc = simulatePaths();
 
-    // Average 2028 (ian–oct)
     const meanKey = (arr, k) => {
       const sub = arr.filter((r) => r.month.startsWith("2028"));
       return sub.reduce((s, r) => s + r[k], 0) / sub.length;
     };
 
     const maxAggErr = Math.max(...simFc.map((r) => r.aggErr));
-    document.getElementById("sim-identity-check").innerHTML =
-      `Reconciliere contabilă 5 sectoare: <strong>eroare max = ${maxAggErr.toExponential(1)} RON</strong> (identitate exactă verificată)`;
+    document.getElementById("sim-identity-check").innerHTML = t("sim_id_check_fmt", { err: maxAggErr.toExponential(1) });
 
     const bU = meanKey(baseFc, "u_bim_sa");
     const sU = meanKey(simFc, "u_bim_sa");
@@ -766,31 +860,30 @@
 
     document.getElementById("sim-kpis").innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Șomaj BIM 2028 (Simulat)</div>
+        <div class="kpi-label">${t("sim_kpi_u")}</div>
         <div class="kpi-value">${fmtNum(sU, 2)}%</div>
         <div class="kpi-meta"><span class="badge ${sU <= bU ? "badge-teal" : "badge-amber"}">Δ ${fmtSigned(sU - bU, 2, " pp")}</span> <span>Base: ${fmtNum(bU, 2)}%</span></div>
       </div>
       <div class="kpi-card teal">
-        <div class="kpi-label">Salariu Net Total 2028</div>
+        <div class="kpi-label">${t("sim_kpi_net")}</div>
         <div class="kpi-value">${fmtRon(sNet)}</div>
         <div class="kpi-meta"><span class="badge ${sNet >= bNet ? "badge-blue" : "badge-amber"}">Δ ${fmtSigned(sNet - bNet, 0, " RON")}</span></div>
       </div>
       <div class="kpi-card ${sReal >= 0 ? "teal" : "crimson"}">
-        <div class="kpi-label">Salariu Real Fisher 2028</div>
+        <div class="kpi-label">${t("sim_kpi_real")}</div>
         <div class="kpi-value">${fmtSigned(sReal, 2, "%")}</div>
         <div class="kpi-meta"><span class="badge ${sReal >= bReal ? "badge-teal" : "badge-red"}">Δ ${fmtSigned(sReal - bReal, 2, " pp")}</span> <span>Base: ${fmtSigned(bReal, 2, "%")}</span></div>
       </div>
       <div class="kpi-card purple">
-        <div class="kpi-label">Salariu Brut Total 2028</div>
+        <div class="kpi-label">${t("sim_kpi_brut")}</div>
         <div class="kpi-value">${fmtRon(sBrut)}</div>
         <div class="kpi-meta"><span class="badge badge-slate">Δ ${fmtSigned(sBrut - bBrut, 0, " RON")}</span></div>
       </div>
     `;
 
-    // Path chart
     const labels = baseFc.map((r) => r.month);
     const mKey = state.simMetric;
-    const mLbl = mKey === "u_bim_sa" ? "Șomaj BIM (%)" : mKey === "w_real_yoy_fisher_pct" ? "Salariu Real Fisher (%)" : "Salariu Net Total (RON)";
+    const mLbl = mKey === "u_bim_sa" ? t("sim_tog_u") : mKey === "w_real_yoy_fisher_pct" ? t("sim_tog_real") : t("sim_tog_net");
     setChart("simPath", "chart-sim-path", {
       type: "line",
       data: {
@@ -806,7 +899,7 @@
             tension: 0.2,
           },
           {
-            label: "Simulat (Politică / Șoc)",
+            label: t("sim_label_sim"),
             data: simFc.map((r) => r[mKey]),
             borderColor: "#2563eb",
             backgroundColor: "rgba(37,99,235,0.12)",
@@ -828,13 +921,12 @@
       },
     });
 
-    // Sectoral impact bar chart
     const secDefs = [
-      { key: "w_net_itc_ron", name: "IT&C" },
-      { key: "w_net_privat_rest_ron", name: "Privat rest" },
-      { key: "w_net_bugetar_ron", name: "Bugetar" },
-      { key: "w_net_constructii_ron", name: "Construcții" },
-      { key: "w_net_agro_alim_ron", name: "Agro/Alim." },
+      { key: "w_net_itc_ron", name: t("sec_name_itc") },
+      { key: "w_net_privat_rest_ron", name: t("sec_name_privat_rest") },
+      { key: "w_net_bugetar_ron", name: t("sec_name_bugetar") },
+      { key: "w_net_constructii_ron", name: t("sec_name_constructii") },
+      { key: "w_net_agro_alim_ron", name: t("sec_name_agro_alim") },
     ];
     setChart("simSectors", "chart-sim-sectors", {
       type: "bar",
@@ -842,13 +934,13 @@
         labels: secDefs.map((s) => s.name),
         datasets: [
           {
-            label: "Baseline 2028 (RON)",
+            label: t("sim_bar_base"),
             data: secDefs.map((s) => Math.round(meanKey(baseFc, s.key))),
             backgroundColor: "#cbd5e1",
             borderRadius: 6,
           },
           {
-            label: "Simulat 2028 (RON)",
+            label: t("sim_bar_sim"),
             data: secDefs.map((s) => Math.round(meanKey(simFc, s.key))),
             backgroundColor: "#2563eb",
             borderRadius: 6,
@@ -860,7 +952,7 @@
         maintainAspectRatio: false,
         scales: {
           x: { grid: { display: false } },
-          y: { title: { display: true, text: "RON net / lună" }, grid: { color: "#eef2f7" } },
+          y: { title: { display: true, text: t("sim_yaxis_ron") }, grid: { color: "#eef2f7" } },
         },
       },
     });
@@ -873,11 +965,11 @@
     const labels = [...hist.map((r) => r.month), ...fc.map((r) => r.month)];
 
     const secSeries = [
-      { label: "IT&C", h: "w_net_spliced_itc", f: "w_net_itc_ron", color: "#2563eb" },
-      { label: "Privat rest", h: "w_net_spliced_privat_rest", f: "w_net_privat_rest_ron", color: "#0d9488" },
-      { label: "Bugetar", h: "w_net_spliced_bugetar", f: "w_net_bugetar_ron", color: "#d97706" },
-      { label: "Construcții", h: "w_net_spliced_constructii", f: "w_net_constructii_ron", color: "#7c3aed" },
-      { label: "Agro/Alim.", h: "w_net_spliced_agro_alim", f: "w_net_agro_alim_ron", color: "#dc2626" },
+      { label: t("sec_name_itc"), h: "w_net_spliced_itc", f: "w_net_itc_ron", color: "#2563eb" },
+      { label: t("sec_name_privat_rest"), h: "w_net_spliced_privat_rest", f: "w_net_privat_rest_ron", color: "#0d9488" },
+      { label: t("sec_name_bugetar"), h: "w_net_spliced_bugetar", f: "w_net_bugetar_ron", color: "#d97706" },
+      { label: t("sec_name_constructii"), h: "w_net_spliced_constructii", f: "w_net_constructii_ron", color: "#7c3aed" },
+      { label: t("sec_name_agro_alim"), h: "w_net_spliced_agro_alim", f: "w_net_agro_alim_ron", color: "#dc2626" },
     ];
 
     setChart("sectorsLines", "chart-sectors-lines", {
@@ -899,27 +991,34 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          cutoffLine: { label: state.data.meta.last_actual_month, text: `Ultima obs. (${state.data.meta.last_actual_month})`, color: "#64748b" },
+          cutoffLine: {
+            label: state.data.meta.last_actual_month,
+            text: t("chart_last_obs_fmt", { m: state.data.meta.last_actual_month }),
+            color: "#64748b",
+          },
         },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 12 } },
-          y: { title: { display: true, text: "Salariu mediu net (RON)" }, grid: { color: "#eef2f7" } },
+          y: { title: { display: true, text: t("sec_yaxis_net") }, grid: { color: "#eef2f7" } },
         },
       },
     });
 
-    // Pass-through bar chart (OUG 156/2024)
     const ptRows = state.data.structural.passthrough_oug156.filter(
       (r) => ["itc", "agro_alim", "constructii"].includes(r.sector)
     );
-    const nameMap = { itc: "IT&C", agro_alim: "Agro / Alim.", constructii: "Construcții" };
+    const nameMap = {
+      itc: t("sec_name_itc"),
+      agro_alim: t("sec_name_agro_alim"),
+      constructii: t("sec_name_constructii"),
+    };
     setChart("passthrough", "chart-passthrough", {
       type: "bar",
       data: {
         labels: ptRows.map((r) => nameMap[r.sector] || r.sector),
         datasets: [
           {
-            label: "Compensat de angajator (%)",
+            label: t("sec_pt_label"),
             data: ptRows.map((r) => r.implied_employer_offset_pct),
             backgroundColor: ["#2563eb", "#0d9488", "#d97706"],
             borderRadius: 7,
@@ -937,25 +1036,23 @@
       },
     });
 
-    // Sector comparative table
     const sh = state.data.meta.shares;
     const r25 = getAnnualRow(2025, "realizat");
     const r26 = getAnnualRow(2026, "baseline_est");
     const r27 = getAnnualRow(2027, state.scenario);
     const r28 = getAnnualRow(2028, state.scenario);
     const rows = [
-      ["IT&C", sh.itc, "w_net_itc_ron"],
-      ["Privat rest", sh.privat_rest, "w_net_privat_rest_ron"],
-      ["Bugetar", sh.bugetar, "w_net_bugetar_ron"],
-      ["Construcții", sh.constructii, "w_net_constructii_ron"],
-      ["Agro/Alim.", sh.agro_alim, "w_net_agro_alim_ron"],
-      ["TOTAL ECONOMIE", 1.0, "w_net_total_ron"],
+      [t("sec_name_itc"), sh.itc, "w_net_itc_ron", false],
+      [t("sec_name_privat_rest"), sh.privat_rest, "w_net_privat_rest_ron", false],
+      [t("sec_name_bugetar"), sh.bugetar, "w_net_bugetar_ron", false],
+      [t("sec_name_constructii"), sh.constructii, "w_net_constructii_ron", false],
+      [t("sec_name_agro_alim"), sh.agro_alim, "w_net_agro_alim_ron", false],
+      [t("sec_name_total_upper"), 1.0, "w_net_total_ron", true],
     ];
     document.querySelector("#table-sectors-comp tbody").innerHTML = rows
-      .map(([lbl, w, k]) => {
-        const g = ((r28[k] / r25[k]) - 1) * 100;
-        const cls = lbl.startsWith("TOTAL") ? "highlight-row" : "";
-        return `<tr class="${cls}">
+      .map(([lbl, w, k, isTotal]) => {
+        const g = (r28[k] / r25[k] - 1) * 100;
+        return `<tr class="${isTotal ? "highlight-row" : ""}">
           <td><strong>${lbl}</strong></td>
           <td>${fmtNum(w * 100, 1)}%</td>
           <td>${fmtNum(r25[k], 0)}</td>
@@ -967,10 +1064,14 @@
       })
       .join("");
 
-    // OUG 79 table
     const ougNames = {
-      total: "Total Economie", bugetar: "Bugetar", privat_total: "Privat Total",
-      itc: "IT&C", constructii: "Construcții", agro_alim: "Agro/Alim.", privat_rest: "Privat rest",
+      total: t("sec_name_total_eco"),
+      bugetar: t("sec_name_bugetar"),
+      privat_total: t("sec_name_privat_total"),
+      itc: t("sec_name_itc"),
+      constructii: t("sec_name_constructii"),
+      agro_alim: t("sec_name_agro_alim"),
+      privat_rest: t("sec_name_privat_rest"),
     };
     document.querySelector("#table-oug79 tbody").innerHTML = state.data.structural.oug79_retropolation
       .map(
@@ -985,11 +1086,10 @@
       )
       .join("");
 
-    // CAEN overlap table
     document.querySelector("#table-caen tbody").innerHTML = state.data.structural.caen_overlap
       .map(
         (r) => `<tr>
-        <td>${r.wage_type}</td>
+        <td>${t(`wage_type_${r.wage_type}`) || r.wage_type}</td>
         <td>${ougNames[r.sector] || r.sector}</td>
         <td>${fmtNum(r.mean_rev2_2025, 0)}</td>
         <td>${fmtNum(r.mean_rev3_2025, 0)}</td>
@@ -1003,7 +1103,7 @@
   // ---- TAB 4: BACKTEST ----
   function renderBacktest() {
     const btRows = tableToObjects(state.data.backtest.metrics_table);
-    const t = state.btTarget;
+    const tgt = state.btTarget;
     const s = state.btSample;
     const hVal = state.btHorizon;
 
@@ -1011,7 +1111,7 @@
     if (hVal === "avg") {
       const grouped = {};
       btRows
-        .filter((r) => r.target === t && r.sample === s)
+        .filter((r) => r.target === tgt && r.sample === s)
         .forEach((r) => {
           if (!grouped[r.model]) grouped[r.model] = [];
           grouped[r.model].push(r);
@@ -1030,11 +1130,13 @@
       }));
     } else {
       const h = Number(hVal);
-      displayRows = btRows.filter((r) => r.target === t && r.sample === s && Number(r.horizon) === h);
+      displayRows = btRows.filter((r) => r.target === tgt && r.sample === s && Number(r.horizon) === h);
     }
 
     displayRows.sort((a, b) => (a.rrmse_vs_rw ?? 99) - (b.rrmse_vs_rw ?? 99));
 
+    const p05 = state.lang === "en" ? "★ p < 0.05" : "★ p < 0,05";
+    const p10 = state.lang === "en" ? "p < 0.10" : "p < 0,10";
     document.querySelector("#table-leaderboard tbody").innerHTML = displayRows
       .map((r) => {
         const isOpt = r.model === "RO_LaborCast_Ensemble_Opt";
@@ -1043,11 +1145,11 @@
         const sig = r.dm_note
           ? `<span class="badge badge-blue">${r.dm_note} (5%)</span>`
           : r.beats_rw_05
-          ? `<span class="badge badge-teal">★ p &lt; 0,05</span>`
+          ? `<span class="badge badge-teal">${p05}</span>`
           : r.beats_rw_10
-          ? `<span class="badge badge-blue">p &lt; 0,10</span>`
+          ? `<span class="badge badge-blue">${p10}</span>`
           : isRw
-          ? `<span class="badge badge-slate">Referință</span>`
+          ? `<span class="badge badge-slate">${t("badge_ref")}</span>`
           : "—";
         return `<tr class="${isOpt ? "opt-row" : ""}">
           <td><strong>${r.model}</strong></td>
@@ -1062,13 +1164,12 @@
       })
       .join("");
 
-    // Horizon rRMSE chart (top 4 + Ensemble Opt)
     const horizons = state.data.backtest.horizons;
     const candidates = ["RO_LaborCast_Ensemble_Opt", "BVAR_Minnesota", "SARIMAX_Policy", "ARDL_Direct", "Ridge_ML", "HistGBDT_ML"];
     const datasets = [];
     candidates.forEach((mName, idx) => {
       const pts = horizons.map((h) => {
-        const hit = btRows.find((r) => r.target === t && r.sample === "full_oos" && Number(r.horizon) === h && r.model === mName);
+        const hit = btRows.find((r) => r.target === tgt && r.sample === "full_oos" && Number(r.horizon) === h && r.model === mName);
         return hit ? hit.rrmse_vs_rw : null;
       });
       if (pts.every((v) => v === null)) return;
@@ -1091,7 +1192,7 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          hRefLine: { value: 1.0, color: "#dc2626", text: "Random Walk (1,00)" },
+          hRefLine: { value: 1.0, color: "#dc2626", text: state.lang === "en" ? "Random Walk (1.00)" : "Random Walk (1,00)" },
         },
         scales: {
           x: { grid: { display: false } },
@@ -1106,10 +1207,10 @@
   }
 
   function renderWeightsChart() {
-    const t = state.btTarget;
+    const tgt = state.btTarget;
     const method = state.weightsMethod;
     const horizons = state.data.backtest.horizons;
-    const wRows = state.data.backtest.weights.filter((r) => r.target === t && r.method === method);
+    const wRows = state.data.backtest.weights.filter((r) => r.target === tgt && r.method === method);
     const models = [...new Set(wRows.map((r) => r.model))];
 
     setChart("weights", "chart-weights", {
@@ -1130,7 +1231,7 @@
         maintainAspectRatio: false,
         scales: {
           x: { stacked: true, grid: { display: false } },
-          y: { stacked: true, min: 0, max: 100, title: { display: true, text: "Pondere (%)" }, grid: { color: "#eef2f7" } },
+          y: { stacked: true, min: 0, max: 100, title: { display: true, text: t("bt_weight_pct") }, grid: { color: "#eef2f7" } },
         },
       },
     });
@@ -1142,7 +1243,7 @@
     setChart("ceePool", "chart-cee-pool", {
       type: "bar",
       data: {
-        labels: ["1 trim. (3M)", "2 trim. (6M)", "4 trim. (12M)", "8 trim. (24M)"],
+        labels: [t("cee_q1"), t("cee_q2"), t("cee_q4"), t("cee_q8")],
         datasets: [
           {
             label: "RO-only Ridge (RMSE pp)",
@@ -1168,7 +1269,8 @@
       },
     });
     const gains = keys.map((k) => `${k}: −${fmtNum(cp.horizons[k].pool_gain_vs_ro_only_pct, 1)}%`).join(" · ");
-    document.getElementById("cee-verdict").innerHTML = `<strong>${cp.verdict}</strong><br/><span style="font-size:0.77rem;">Câștig RMSE vs. RO-only: ${gains}</span>`;
+    document.getElementById("cee-verdict").innerHTML =
+      `<strong>${t("cee_verdict_text")}</strong><br/><span style="font-size:0.77rem;">${t("cee_gain_prefix")}${gains}</span>`;
   }
 
   function renderConformalChart() {
@@ -1177,16 +1279,16 @@
     setChart("conformal", "chart-conformal", {
       type: "bar",
       data: {
-        labels: lvls.map((l) => `Nominal ${l}%`),
+        labels: lvls.map((l) => t("conf_nom_fmt", { l })),
         datasets: [
           {
-            label: "Țintă nominală (%)",
+            label: t("conf_target_lbl"),
             data: lvls.map((l) => Number(l)),
             backgroundColor: "#cbd5e1",
             borderRadius: 6,
           },
           {
-            label: "Acoperire empirică OOS (%)",
+            label: t("conf_emp_lbl"),
             data: lvls.map((l) => cs[l].empirical_pct),
             backgroundColor: "#2563eb",
             borderRadius: 6,
@@ -1198,7 +1300,7 @@
         maintainAspectRatio: false,
         scales: {
           x: { grid: { display: false } },
-          y: { min: 0, max: 105, title: { display: true, text: "Acoperire (%)" }, grid: { color: "#eef2f7" } },
+          y: { min: 0, max: 105, title: { display: true, text: t("conf_axis_lbl") }, grid: { color: "#eef2f7" } },
         },
       },
     });
@@ -1225,7 +1327,6 @@
   function renderCurves() {
     renderPhillipsChart();
 
-    // Beveridge curve
     setChart("beveridge", "chart-beveridge", {
       type: "scatter",
       data: { datasets: groupScatter("qmean_u_bim_sa", "jvr_total_pct") },
@@ -1240,13 +1341,12 @@
           },
         },
         scales: {
-          x: { title: { display: true, text: "Rata șomajului BIM (%)" }, grid: { color: "#eef2f7" } },
-          y: { title: { display: true, text: "Rata locurilor vacante JVR (%)" }, grid: { color: "#eef2f7" } },
+          x: { title: { display: true, text: t("cur_phil_x_u") }, grid: { color: "#eef2f7" } },
+          y: { title: { display: true, text: t("cur_bev_y") }, grid: { color: "#eef2f7" } },
         },
       },
     });
 
-    // Okun curve
     setChart("okun", "chart-okun", {
       type: "scatter",
       data: { datasets: groupScatter("pib_real_qoq_pct", "du_bim") },
@@ -1257,18 +1357,17 @@
           hRefLine: { value: 0, color: "#cbd5e1", text: "" },
           tooltip: {
             callbacks: {
-              label: (ctx) => `${ctx.raw.q}: PIB QoQ=${fmtSigned(ctx.raw.x, 2, "%")}, Δu=${fmtSigned(ctx.raw.y, 2, " pp")}`,
+              label: (ctx) => `${ctx.raw.q}: ${state.lang === "en" ? "GDP" : "PIB"} QoQ=${fmtSigned(ctx.raw.x, 2, "%")}, Δu=${fmtSigned(ctx.raw.y, 2, " pp")}`,
             },
           },
         },
         scales: {
-          x: { title: { display: true, text: "Creștere PIB real QoQ (%)" }, grid: { color: "#eef2f7" } },
-          y: { title: { display: true, text: "Δ Șomaj BIM (pp)" }, grid: { color: "#eef2f7" } },
+          x: { title: { display: true, text: t("cur_okun_x") }, grid: { color: "#eef2f7" } },
+          y: { title: { display: true, text: t("cur_okun_y") }, grid: { color: "#eef2f7" } },
         },
       },
     });
 
-    // Fisher audit table
     const fRows = state.data.backtest.fisher_audit.filter((r) => [1, 3, 6, 12, 24].includes(Number(r.horizon)));
     document.querySelector("#table-fisher tbody").innerHTML = fRows
       .slice(0, 18)
@@ -1290,7 +1389,7 @@
   function renderPhillipsChart() {
     const isVu = state.phillipsX === "vu";
     const xKey = isVu ? "beveridge_vu_bim" : "qmean_u_bim_sa";
-    const xTitle = isVu ? "Raport tensiune V/U (Locuri vacante / Șomeri BIM)" : "Rata șomajului BIM (%)";
+    const xTitle = isVu ? t("cur_phil_x_vu") : t("cur_phil_x_u");
     setChart("phillips", "chart-phillips", {
       type: "scatter",
       data: { datasets: groupScatter(xKey, "w_priv_yoy") },
@@ -1306,7 +1405,7 @@
         },
         scales: {
           x: { title: { display: true, text: xTitle }, grid: { color: "#eef2f7" } },
-          y: { title: { display: true, text: "Salariu Net Privat (YoY %)" }, grid: { color: "#eef2f7" } },
+          y: { title: { display: true, text: t("cur_phil_y") }, grid: { color: "#eef2f7" } },
         },
       },
     });
@@ -1323,7 +1422,7 @@
         <td>${r.econ_block}</td>
         <td>#${r.rank_in_target}</td>
         <td><strong>${fmtNum(r.vif, 2)}</strong></td>
-        <td><span class="badge ${r.vif < 10 ? "badge-teal" : "badge-red"}">${r.vif < 10 ? "OK (< 10)" : "Ridicat"}</span></td>
+        <td><span class="badge ${r.vif < 10 ? "badge-teal" : "badge-red"}">${r.vif < 10 ? t("vif_ok") : t("vif_high")}</span></td>
       </tr>`
       )
       .join("");
@@ -1334,65 +1433,23 @@
     const lnk = state.data.meta.drive_links;
     const repoUrl = "https://github.com/adicodirlasu/ro-labor-market-model";
     const items = [
-      {
-        type: "PDF Academic", cls: "",
-        title: "Lucrare de Cercetare RO-LaborCast (17 pag.)",
-        desc: "Review de literatură, 21 ecuații, 11 tabele, 12 figuri și 34 referințe bibliografice.",
-        url: "./downloads/RO_LaborCast_Research_Paper_2026.pdf",
-        cta: "Descarcă PDF (7,2 MB) ↓",
-        download: true,
-      },
-      {
-        type: "PowerPoint PPTX", cls: "pptx",
-        title: "Prezentare Executivă (16 slide-uri)",
-        desc: "Slide deck complet gata pentru consilii de conducere, dezbateri macro și policy brief.",
-        url: "./downloads/RO_LaborCast_Prezentare_2026.pptx",
-        cta: "Descarcă PPTX (4,3 MB) ↓",
-        download: true,
-      },
-      {
-        type: "Raport Executiv", cls: "exec",
-        title: "Raport Executiv 2027–2028 (5 pag. PDF)",
-        desc: "Sinteză managerială cu tabelele anuale, scenariile Baseline/Upside/Downside și fan charts.",
-        url: "./downloads/Raport_Executiv_Final_RO_LaborCast_2027_2028.pdf",
-        cta: "Descarcă PDF (3,0 MB) ↓",
-        download: true,
-      },
-      {
-        type: "GitHub Repo", cls: "folder",
-        title: "Cod Sursă & Date Procesate (GitHub)",
-        desc: "Pipeline Python complet Etapele 1–4, teste QA 24/24 și workflow automat GitHub Pages.",
-        url: repoUrl,
-        cta: "Deschide pe GitHub ↗",
-        download: false,
-      },
-      {
-        type: "Markdown Sursă", cls: "folder",
-        title: "Lucrare de Cercetare (.md)",
-        desc: "Versiunea sursă editabilă a studiului complet cu formule și anexe metodologice.",
-        url: lnk.paper_md,
-        cta: "Deschide în Google Drive ↗",
-        download: false,
-      },
-      {
-        type: "Arhivă Drive", cls: "folder",
-        title: "Folder Complet Google Drive",
-        desc: "Toate livrabilele finale RO_LaborCast_Livrabile_Finale_2026 într-un singur loc.",
-        url: lnk.folder,
-        cta: "Deschide în Google Drive ↗",
-        download: false,
-      },
+      { n: 1, cls: "", url: "./downloads/RO_LaborCast_Research_Paper_2026.pdf", download: true },
+      { n: 2, cls: "pptx", url: "./downloads/RO_LaborCast_Prezentare_2026.pptx", download: true },
+      { n: 3, cls: "exec", url: "./downloads/Raport_Executiv_Final_RO_LaborCast_2027_2028.pdf", download: true },
+      { n: 4, cls: "folder", url: repoUrl, download: false },
+      { n: 5, cls: "folder", url: lnk.paper_md, download: false },
+      { n: 6, cls: "folder", url: lnk.folder, download: false },
     ];
     document.getElementById("deliverables-grid").innerHTML = items
       .map(
         (it) => `
       <a class="dl-card" href="${it.url}" ${it.download ? "download" : 'target="_blank" rel="noopener"'}>
         <div>
-          <span class="dl-type ${it.cls}">${it.type}</span>
-          <h4 class="mt-16" style="margin-top:10px;">${it.title}</h4>
-          <p style="margin-top:6px;">${it.desc}</p>
+          <span class="dl-type ${it.cls}">${t(`dl${it.n}_type`)}</span>
+          <h4 class="mt-16" style="margin-top:10px;">${t(`dl${it.n}_title`)}</h4>
+          <p style="margin-top:6px;">${t(`dl${it.n}_desc`)}</p>
         </div>
-        <span class="dl-cta">${it.cta}</span>
+        <span class="dl-cta">${t(`dl${it.n}_cta`)}</span>
       </a>`
       )
       .join("");
